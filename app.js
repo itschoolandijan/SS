@@ -1,289 +1,1079 @@
-'use strict';
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+(() => {
+  "use strict";
 
-/* ---------- i18n: [uz, ru, en] ---------- */
-const K={
-home:['Bosh sahifa','Главная','Home'],chess:['Shaxmat','Шахматы','Chess'],checkers:['Shashka','Шашки','Checkers'],
-rules:['O‘yin qoidalari','Правила игры','Rules'],results:['Natijalar','Результаты','Results'],settings:['Sozlamalar','Настройки','Settings'],
-tag:['Ikki klassik o‘yin, bitta premium doska.','Две классические игры, одна премиальная доска.','Two classic games, one premium board.'],
-cdc:['Qirollar o‘yini: rokirovka, en passant, mot.','Игра королей: рокировка, взятие на проходе, мат.','The royal game: castling, en passant, checkmate.'],
-cdk:['Majburiy urish, ketma-ket sakrash, uchuvchi damka.','Обязательное взятие, серии прыжков, летающая дамка.','Forced captures, multi-jumps, flying kings.'],
-play:['O‘ynash','Играть','Play'],pvc:['Kompyuterga qarshi','Против компьютера','Vs computer'],pvp:['Ikki o‘yinchi','Два игрока','Two players'],
-mode:['Rejim','Режим','Mode'],level:['Daraja','Уровень','Level'],easy:['Oson','Лёгкий','Easy'],medium:['O‘rta','Средний','Medium'],hard:['Qiyin','Сложный','Hard'],
-time:['Vaqt','Время','Time'],min:['daq','мин','min'],restart:['Qayta boshlash','Заново','Restart'],undo:['Yurishni qaytarish','Отменить ход','Undo'],
-history:['Yurishlar tarixi','История ходов','Move history'],count:['Yurishlar soni','Ходов сделано','Moves made'],score:['Hisob (urilgan)','Счёт (взято)','Score (captured)'],
-white:['Oq','Белые','White'],black:['Qora','Чёрные','Black'],turn:['Navbat','Ход','Turn'],check:['Shoh!','Шах!','Check!'],
-checkmate:['Mot!','Мат!','Checkmate!'],stalemate:['Pat — durang','Пат — ничья','Stalemate — draw'],draw:['Durang','Ничья','Draw'],
-win:['Siz yutdingiz!','Вы победили!','You win!'],lose:['Siz yutqazdingiz','Вы проиграли','You lost'],
-whiteWin:['Oq yutdi!','Белые победили!','White wins!'],blackWin:['Qora yutdi!','Чёрные победили!','Black wins!'],
-timeout:['Vaqt tugadi','Время вышло','Time is up'],nomoves:['Yurish qolmadi','Ходов не осталось','No moves left'],
-again:['Qayta o‘ynash','Играть снова','Play again'],close:['Yopish','Закрыть','Close'],
-variant:['Variant: rus shashkasi (urish majburiy, damka uchadi)','Вариант: русские шашки (бить обязательно, дамка летает)','Variant: Russian draughts (forced capture, flying kings)'],
-mustcap:['Urish majburiy!','Нужно бить!','Capture is required!'],promo:['Piyoda aylanadi:','Превращение пешки:','Promote pawn to:'],
-sound:['Ovoz','Звук','Sound'],theme:['Mavzu','Тема','Theme'],dark:['Tun','Ночь','Night'],light:['Kun','День','Day'],lang:['Til','Язык','Language'],
-clear:['Natijalarni tozalash','Очистить результаты','Clear results'],wins:['G‘alaba','Победы','Wins'],losses:['Mag‘lubiyat','Поражения','Losses'],
-draws:['Durang','Ничьи','Draws'],none:['Hali o‘yin yo‘q.','Игр пока нет.','No games yet.'],game:['O‘yin','Игра','Game'],res:['Natija','Итог','Result'],
-rc:['Maqsad — raqib shohiga mot qo‘yish. Piyoda oldinga 1 katak (boshlang‘ich holatdan 2 katak) yuradi, diagonal bo‘ylab uradi, oxirgi qatorga yetsa farzin, rux, fil yoki otga aylanadi. Ot «G» shaklida sakraydi, fil diagonal, rux to‘g‘ri chiziq bo‘ylab, farzin ikkalasi kabi yuradi, shoh esa 1 katak. Rokirovka: shoh va rux hali yurmagan, oraliq bo‘sh, shoh hujum ostida emas va hujum qilingan katakdan o‘tmaydi. En passant: piyoda 2 katak yurib, raqib piyodasi yonidan o‘tsa, u piyodani 1 katak yurgandek urib olishi mumkin. Shohga hujum bo‘lsa — shoh (check); undan qutulib bo‘lmasa — mot; shoh hujum ostida emas-u, yurish yo‘q bo‘lsa — pat (durang).',
-'Цель — поставить мат королю соперника. Пешка ходит на 1 клетку (с начальной позиции на 2), бьёт по диагонали, на последней линии превращается в ферзя, ладью, слона или коня. Конь ходит буквой «Г», слон по диагонали, ладья по прямой, ферзь как слон и ладья, король на 1 клетку. Рокировка: король и ладья ещё не ходили, между ними пусто, король не под шахом и не проходит через битое поле. Взятие на проходе: если пешка прошла 2 клетки мимо пешки соперника, та может взять её, как если бы она прошла 1 клетку. Королю угрожают — шах; защититься нельзя — мат; шаха нет, но ходов нет — пат (ничья).',
-'The goal is to checkmate the opponent’s king. Pawns move 1 square (2 from the start), capture diagonally and promote to a queen, rook, bishop or knight on the last rank. Knights jump in an L shape, bishops move diagonally, rooks in straight lines, queens as both, kings 1 square. Castling: neither king nor rook has moved, the squares between are empty, and the king is not in check nor crossing an attacked square. En passant: after a pawn advances 2 squares beside an enemy pawn, that pawn may capture it as if it had moved 1 square. A king under attack is in check; if it cannot escape, it is checkmate; if there is no legal move and no check, it is stalemate (draw).'],
-rk:['Rus shashkasi: oddiy dona diagonal bo‘ylab oldinga 1 katak yuradi, urishni oldinga ham, orqaga ham bajaradi. Urish majburiy va ketma-ket urish oxirigacha davom ettirilishi kerak. Oxirgi qatorga yetgan dona damkaga aylanadi (urish paytida ham davom etadi), damka diagonal bo‘ylab istalgancha katak yuradi va uzoqdan uradi. Bir yurishda bir dona ikki marta urilmaydi. Raqibning barcha donalari urilsa yoki yurish qolmasa — g‘alaba. Urishsiz va oddiy dona yurmasdan 30 yarim yurish o‘tsa — durang. Yurish uchun donani, so‘ng oxirgi (qo‘nish) katakni bosing.',
-'Русские шашки: простая шашка ходит по диагонали вперёд на 1 клетку, бьёт и вперёд, и назад. Бить обязательно, серия взятий продолжается до конца. Дошедшая до последней линии шашка становится дамкой (даже в ходе взятия), дамка ходит по диагонали на любое число клеток и бьёт издалека. Одну шашку за ход нельзя бить дважды. Если у соперника не осталось шашек или ходов — победа. 30 полуходов без взятий и ходов простых шашек — ничья. Нажмите на шашку, затем на конечную клетку хода.',
-'Russian draughts: a man moves 1 square diagonally forward and captures both forward and backward. Capturing is mandatory and a capture sequence must be completed. A man reaching the far row becomes a king (even mid-capture); kings move any distance diagonally and capture from afar. A piece cannot be jumped twice in one move. You win when the opponent has no pieces or no moves. 30 plies without captures or man moves is a draw. Click a piece, then click the final landing square.']
-};
-const S={lang:0,theme:'dark',sound:1,mode:'pvc',level:2,time:10};
-try{Object.assign(S,JSON.parse(localStorage.getItem('cc_s')||'{}'))}catch(e){}
-const T=k=>K[k]?K[k][S.lang]:k;
-const save=()=>{try{localStorage.setItem('cc_s',JSON.stringify(S))}catch(e){}};
-const getR=()=>{try{return JSON.parse(localStorage.getItem('cc_r')||'[]')}catch(e){return[]}};
+  // ==========================================================================
+  // 1. INLINE SVG ARTWORK GENERATOR (GUARANTEED 100% LOADED IMAGES)
+  // ==========================================================================
+  function makeSvgDataUrl(label, accentA, accentB, symbol) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+      <defs>
+        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#090e1a"/>
+          <stop offset="55%" stop-color="${accentA}"/>
+          <stop offset="100%" stop-color="${accentB}"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="360" fill="url(#bg)"/>
+      <circle cx="520" cy="80" r="110" fill="rgba(255,255,255,0.06)"/>
+      <circle cx="110" cy="290" r="90" fill="rgba(255,255,255,0.05)"/>
+      <path d="M0 250 L180 150 L360 220 L640 90" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+      <text x="44" y="135" font-size="56" fill="#ffffff" font-family="sans-serif">${symbol}</text>
+      <text x="44" y="215" font-size="38" font-weight="800" fill="#ffffff" font-family="sans-serif">${label}</text>
+      <text x="44" y="255" font-size="18" fill="rgba(255,255,255,0.8)" font-family="sans-serif">META IT SCHOOL • FUTURISTIC TECH</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
 
-/* ---------- sound ---------- */
-let AC;
-function snd(f,d=.09,ty='triangle'){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.14,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+  // ==========================================================================
+  // 2. TRANSLATIONS (UZ / RU / EN)
+  // ==========================================================================
+  const UI_TEXT = {
+    uz: {
+      navHome: "Bosh sahifa",
+      navAbout: "Biz haqimizda",
+      navTracks: "Yo‘nalishlar",
+      navCourses: "Kurslar",
+      navTeachers: "O‘qituvchilar",
+      navProjects: "Loyihalar",
+      navContact: "Aloqa",
+      enrollBtn: "Ro‘yxatdan o‘tish",
+      heroBadge: "✦ NEXT-GEN TECH ACADEMY",
+      heroSlogan: "Kelajak kasblarini bugundan o‘rganing!",
+      heroDesc: "Zamonaviy texnologiyalar, sun'iy intellekt va dasturlash olamini biz bilan kashf eting.",
+      heroCtaCourses: "Kurslarni ko‘rish",
+      heroCtaContact: "Biz bilan bog‘lanish",
+      statTech: "IT Yo‘nalishlar",
+      statPractice: "Amaliy Loyihalar",
+      statMentors: "Mentor Yordami",
+      aboutTag: "AKADEMIYA HAQIDA",
+      aboutTitle: "Biz haqimizda",
+      aboutMission: "Bizning maqsadimiz — yoshlarni zamonaviy IT texnologiyalariga o‘rgatish, ularning bilim va ko‘nikmalarini rivojlantirish hamda kelajak kasblariga tayyorlash.",
+      aboutItem1Title: "Zamonaviy ta'lim",
+      aboutItem1Desc: "Xalqaro IT standartlariga mos o‘quv dasturlari va dolzarb texnologiyalar asosida chuqur bilim beriladi.",
+      aboutItem2Title: "Amaliy mashg‘ulotlar",
+      aboutItem2Desc: "Nazariya bilan cheklanmasdan, har bir darsda real kod yozish, sxema yig‘ish va model o‘qitish amalga oshiriladi.",
+      aboutItem3Title: "Professional mentorlar",
+      aboutItem3Desc: "Amaliy tajribaga ega dasturchilar, muhandislar va AI mutaxassislari har bir o‘quvchini bosqichma-bosqich yo‘naltiradi.",
+      aboutItem4Title: "Real loyihalar",
+      aboutItem4Desc: "O‘quvchilar kurs davomida portfolio uchun tayyor web platformalar, ilovalar, robotlar va AI yechimlar yaratadilar.",
+      aboutItem5Title: "Zamonaviy texnologiyalar",
+      aboutItem5Desc: "Kuchli ish stansiyalari, elektronika laboratoriyalari, sensorlar va bulutli muhit bilan jihozlangan sinflar.",
+      tracksTag: "EKOTIZIM VA TEXNOLOGIYALAR",
+      tracksTitle: "IT Yo‘nalishlari",
+      tracksDesc: "Istalgan kartochkani bosing — texnologiya vazifasi, qo‘llanilish sohasi va o‘rganish tafsilotlari oynada ochiladi.",
+      filterAll: "Barchasi",
+      detailBtn: "Batafsil ko‘rish →",
+      coursesTag: "O‘QUV DASTURLARI",
+      coursesTitle: "Kurslar",
+      coursesDesc: "Maqsadingiz va tayyorgarlik darajangizga mos kursni tanlang va ro‘yxatdan o‘ting.",
+      courseEnrollBtn: "Kursga yozilish",
+      teachersTag: "JAMOA",
+      teachersTitle: "O‘qituvchilar",
+      teachersDesc: "Tajribali mutaxassislarimiz sizga zamonaviy kasb sirlarini amaliy misollar bilan o‘rgatadilar.",
+      projectsTag: "PORTFOLIO",
+      projectsTitle: "O‘quvchilar Loyihalari",
+      projectsDesc: "Web saytlar, mobil ilovalar, AI loyihalar, robotlar va o‘yinlar.",
+      projAll: "Barchasi",
+      projWeb: "Web saytlar",
+      projMobile: "Mobil ilovalar",
+      projAi: "AI loyihalar",
+      projRobots: "Robotlar",
+      projGames: "O‘yinlar",
+      enrollTag: "BOSHLASH VAQTI KELDI",
+      enrollTitle: "Kursga Ro‘yxatdan O‘tish",
+      enrollDesc: "Ma'lumotlaringizni qoldiring — mentorlarimiz siz bilan bog‘lanib, bepul konsultatsiya va sinov darsiga yozib qo‘yadilar.",
+      perk1: "✓ Bepul birinchi sinov darsi",
+      perk2: "✓ Bosqichma-bosqich mentorlik qo‘llab-quvvatlovi",
+      perk3: "✓ Kurs yakunida sertifikat va loyihalar portfeli",
+      labelName: "Ism va familiya",
+      labelPhone: "Telefon raqami",
+      labelEmail: "Elektron pochta",
+      labelTrack: "Qiziqayotgan yo‘nalish",
+      labelMessage: "Qo‘shimcha xabar",
+      selectPlaceholder: "Yo‘nalishni tanlang...",
+      submitFormBtn: "Yuborish",
+      errRequired: "Ushbu maydonni to‘ldirish majburiy.",
+      errPhone: "To‘g‘ri telefon raqamini kiriting.",
+      errEmail: "To‘g‘ri elektron pochta manzilini kiriting.",
+      formSuccessMsg: "Arizangiz muvaffaqiyatli yuborildi! META IT SCHOOL mutaxassislari tez orada siz bilan bog‘lanadi.",
+      footerAbout: "META IT SCHOOL — dasturlash, sun'iy intellekt, robototexnika va zamonaviy raqamli kasblar bo‘yicha zamonaviy ta'lim markazi.",
+      addressLabel: "Manzil:",
+      addressValue: "Andijon shahri, Lenskiy ko‘chasi, 144-uy.",
+      phoneLabel: "Telefon raqami:",
+      footerNavTitle: "Bo‘limlar",
+      mapTitle: "Xaritada Manzilimiz",
+      copyrightText: "© 2026 META IT SCHOOL. Barcha huquqlar himoyalangan.",
+      modalRoleTitle: "Vazifasi va qayerda ishlatiladi",
+      modalFeaturesTitle: "Asosiy imkoniyatlar",
+      modalStackTitle: "O‘rganiladigan texnologiyalar",
+      modalEnrollCta: "Ushbu yo‘nalishga yozilish"
+    },
+    ru: {
+      navHome: "Главная",
+      navAbout: "О нас",
+      navTracks: "Направления",
+      navCourses: "Курсы",
+      navTeachers: "Преподаватели",
+      navProjects: "Проекты",
+      navContact: "Контакты",
+      enrollBtn: "Записаться",
+      heroBadge: "✦ АКАДЕМИЯ ТЕХНОЛОГИЙ БУДУЩЕГО",
+      heroSlogan: "Изучайте профессии будущего уже сегодня!",
+      heroDesc: "Откройте мир современных технологий, искусственного интеллекта и программирования вместе с нами.",
+      heroCtaCourses: "Смотреть курсы",
+      heroCtaContact: "Связаться с нами",
+      statTech: "IT Направления",
+      statPractice: "Практика и Проекты",
+      statMentors: "Поддержка Менторов",
+      aboutTag: "ОБ АКАДЕМИИ",
+      aboutTitle: "О нас",
+      aboutMission: "Наша цель — обучать молодежь современным IT-технологиям, развивать их знания и навыки и готовить к профессиям будущего.",
+      aboutItem1Title: "Современное образование",
+      aboutItem1Desc: "Актуальные программы, соответствующие международным стандартам IT-индустрии.",
+      aboutItem2Title: "Практические занятия",
+      aboutItem2Desc: "На каждом уроке ученики пишут реальный код, собирают схемы и обучают модели.",
+      aboutItem3Title: "Опытные менторы",
+      aboutItem3Desc: "Практикующие разработчики, инженеры и AI-специалисты сопровождают каждого студента.",
+      aboutItem4Title: "Реальные проекты",
+      aboutItem4Desc: "В процессе обучения студенты создают сайты, приложения, роботов и AI-решения для портфолио.",
+      aboutItem5Title: "Современные технологии",
+      aboutItem5Desc: "Мощные компьютеры, лаборатории электроники, датчики и облачные инструменты.",
+      tracksTag: "ЭКОСИСТЕМА И ТЕХНОЛОГИИ",
+      tracksTitle: "IT Направления",
+      tracksDesc: "Нажмите на любую карточку, чтобы открыть назначение, сферу применения и возможности технологии.",
+      filterAll: "Все",
+      detailBtn: "Подробнее →",
+      coursesTag: "УЧЕБНЫЕ ПРОГРАММЫ",
+      coursesTitle: "Курсы",
+      coursesDesc: "Выберите курс под ваш уровень и цель и оставьте заявку на обучение.",
+      courseEnrollBtn: "Записаться на курс",
+      teachersTag: "КОМАНДА",
+      teachersTitle: "Преподаватели",
+      teachersDesc: "Наши наставники делятся практическим опытом на реальных кейсах.",
+      projectsTag: "ПОРТФОЛИО",
+      projectsTitle: "Проекты учеников",
+      projectsDesc: "Веб-сайты, мобильные приложения, AI-проекты, роботы и игры.",
+      projAll: "Все",
+      projWeb: "Веб-сайты",
+      projMobile: "Мобильные приложения",
+      projAi: "AI проекты",
+      projRobots: "Роботы",
+      projGames: "Игры",
+      enrollTag: "НАЧНИТЕ СЕЙЧАС",
+      enrollTitle: "Регистрация на курс",
+      enrollDesc: "Оставьте заявку — наши специалисты свяжутся с вами для консультации и пробного урока.",
+      perk1: "✓ Бесплатный первый пробный урок",
+      perk2: "✓ Пошаговая поддержка менторов",
+      perk3: "✓ Сертификат и портфолио проектов",
+      labelName: "Имя и фамилия",
+      labelPhone: "Номер телефона",
+      labelEmail: "Электронная почта",
+      labelTrack: "Интересующее направление",
+      labelMessage: "Дополнительное сообщение",
+      selectPlaceholder: "Выберите направление...",
+      submitFormBtn: "Отправить",
+      errRequired: "Это поле обязательно для заполнения.",
+      errPhone: "Введите корректный номер телефона.",
+      errEmail: "Введите корректный email адрес.",
+      formSuccessMsg: "Заявка успешно отправлена! Специалисты META IT SCHOOL скоро свяжутся с вами.",
+      footerAbout: "META IT SCHOOL — современный образовательный центр программирования, ИИ, робототехники и цифровых профессий.",
+      addressLabel: "Адрес:",
+      addressValue: "Город Андижан, улица Ленская, дом 144.",
+      phoneLabel: "Телефон:",
+      footerNavTitle: "Разделы",
+      mapTitle: "Мы на карте",
+      copyrightText: "© 2026 META IT SCHOOL. Все права защищены.",
+      modalRoleTitle: "Назначение и где применяется",
+      modalFeaturesTitle: "Ключевые возможности",
+      modalStackTitle: "Изучаемые технологии",
+      modalEnrollCta: "Записаться на это направление"
+    },
+    en: {
+      navHome: "Home",
+      navAbout: "About Us",
+      navTracks: "Directions",
+      navCourses: "Courses",
+      navTeachers: "Teachers",
+      navProjects: "Projects",
+      navContact: "Contact",
+      enrollBtn: "Enroll Now",
+      heroBadge: "✦ NEXT-GEN TECH ACADEMY",
+      heroSlogan: "Learn the careers of the future today!",
+      heroDesc: "Discover modern technologies, artificial intelligence, and the world of programming with us.",
+      heroCtaCourses: "Explore Courses",
+      heroCtaContact: "Contact Us",
+      statTech: "IT Directions",
+      statPractice: "Hands-on Projects",
+      statMentors: "Mentor Support",
+      aboutTag: "ABOUT THE ACADEMY",
+      aboutTitle: "About Us",
+      aboutMission: "Our mission is to teach youth modern IT technologies, develop their knowledge and skills, and prepare them for future careers.",
+      aboutItem1Title: "Modern Education",
+      aboutItem1Desc: "Up-to-date curricula aligned with modern industry standards and real workflows.",
+      aboutItem2Title: "Hands-on Practice",
+      aboutItem2Desc: "Every session emphasizes practical coding, circuit building, and real-world problem solving.",
+      aboutItem3Title: "Expert Mentors",
+      aboutItem3Desc: "Practicing engineers, developers, and AI specialists guide students step by step.",
+      aboutItem4Title: "Real Projects",
+      aboutItem4Desc: "Students build portfolio-ready websites, apps, robots, and AI solutions.",
+      aboutItem5Title: "Modern Infrastructure",
+      aboutItem5Desc: "Equipped labs with high-performance workstations, robotics kits, sensors, and cloud tools.",
+      tracksTag: "ECOSYSTEM & STACK",
+      tracksTitle: "IT Directions",
+      tracksDesc: "Click any card to open full details on its role, real-world usage, and key capabilities.",
+      filterAll: "All",
+      detailBtn: "View Details →",
+      coursesTag: "LEARNING PROGRAMS",
+      coursesTitle: "Courses",
+      coursesDesc: "Choose a structured program matching your goal and skill level.",
+      courseEnrollBtn: "Enroll in Course",
+      teachersTag: "FACULTY",
+      teachersTitle: "Teachers",
+      teachersDesc: "Experienced mentors guide you through practical engineering and software development.",
+      projectsTag: "PORTFOLIO",
+      projectsTitle: "Student Projects",
+      projectsDesc: "Websites, mobile apps, AI projects, robots, and games.",
+      projAll: "All",
+      projWeb: "Websites",
+      projMobile: "Mobile Apps",
+      projAi: "AI Projects",
+      projRobots: "Robots",
+      projGames: "Games",
+      enrollTag: "START YOUR JOURNEY",
+      enrollTitle: "Course Registration",
+      enrollDesc: "Submit your details and our team will contact you for a consultation and trial session.",
+      perk1: "✓ Free introductory trial lesson",
+      perk2: "✓ Step-by-step mentor guidance",
+      perk3: "✓ Certificate and real project portfolio",
+      labelName: "Full Name",
+      labelPhone: "Phone Number",
+      labelEmail: "Email Address",
+      labelTrack: "Preferred Direction",
+      labelMessage: "Additional Message",
+      selectPlaceholder: "Select a direction...",
+      submitFormBtn: "Submit",
+      errRequired: "This field is required.",
+      errPhone: "Please enter a valid phone number.",
+      errEmail: "Please enter a valid email address.",
+      formSuccessMsg: "Your application has been submitted! META IT SCHOOL will contact you shortly.",
+      footerAbout: "META IT SCHOOL — modern IT academy for software engineering, AI, robotics, and digital skills.",
+      addressLabel: "Address:",
+      addressValue: "Andijan city, Lenskiy street, house 144.",
+      phoneLabel: "Phone:",
+      footerNavTitle: "Sections",
+      mapTitle: "Location Map",
+      copyrightText: "© 2026 META IT SCHOOL. All rights reserved.",
+      modalRoleTitle: "Purpose & Where It Is Used",
+      modalFeaturesTitle: "Key Capabilities",
+      modalStackTitle: "Related Technologies",
+      modalEnrollCta: "Enroll in This Direction"
+    }
+  };
 
-/* ---------- shared helpers ---------- */
-const N8=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-const D8=[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
-const DG=D8.slice(0,4);
-const ok=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
-const sq=i=>'abcdefgh'[i&7]+(8-(i>>3));
-const PV={P:100,N:320,B:330,R:500,Q:900,K:0};
-const GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+  // ==========================================================================
+  // 3. COMPLETE IT DIRECTIONS & PROGRAMMING DATA (5 CATEGORIES + ALL ITEMS)
+  // ==========================================================================
+  const TRACK_CATEGORIES = [
+    {
+      id: "frontend",
+      title: { uz: "A. Frontend Development", ru: "A. Frontend Development", en: "A. Frontend Development" },
+      subtitle: {
+        uz: "Foydalanuvchi interfeysi, vizual tajriba va zamonaviy web ilovalar",
+        ru: "Пользовательские интерфейсы, интерактивность и современные веб-приложения",
+        en: "User interfaces, interactive web apps, and modern visual experiences"
+      },
+      accent: ["#0284c7", "#4f46e5"],
+      symbol: "🎨",
+      items: [
+        { name: "HTML", short: "Web sahifalarning semantik tuzilmasi va asosiy skeleti.", usage: "Har bir web sayt va ilova sahifasining mazmuniy va semantik arxitekturasini shakllantirishda ishlatiladi.", features: ["Semantik teglar (header, main, article, section)", "Formlar va foydalanuvchi kiritish maydonlari", "SEO va ekran o‘quvchilar uchun qulay tuzilma"], stack: ["HTML5", "Semantic Markup", "Accessibility", "Canvas"] },
+        { name: "CSS", short: "Sayt dizayni, ranglar, tipografiya, grid va animatsiyalar.", usage: "Interfeyslarni bezash, layout qurish, hover va scroll animatsiyalarini yaratishda qo‘llaniladi.", features: ["Flexbox va CSS Grid layout tizimlari", "Custom properties va gradientlar", "Keyframes va transition animatsiyalar"], stack: ["CSS3", "Flexbox", "Grid", "Animations"] },
+        { name: "JavaScript", short: "Web sahifalarni jonlantiruvchi asosiy dasturlash tili.", usage: "Interaktiv tugmalar, modal oynalar, API so‘rovlar, o‘yinlar va dinamik interfeyslar yaratishda ishlatiladi.", features: ["DOM manipulyatsiyasi va hodisalar", "Asinxron dasturlash (Fetch, Async/Await)", "Modulli arxitektura va state boshqaruvi"], stack: ["ES6+", "DOM API", "Fetch API", "Modules"] },
+        { name: "TypeScript", short: "Statik tiplashtirilgan JavaScript — yirik loyihalar uchun.", usage: "Katta jamoaviy loyihalarda xatolarni kod yozish jarayonidayoq aniqlash va xavfsiz kod yozishda ishlatiladi.", features: ["Interface va Type ta'riflari", "Generics va qat'iy tiplashtirish", "IDE avtoto‘ldirish va refactoring"], stack: ["TypeScript", "Types & Interfaces", "Generics", "Compiler"] },
+        { name: "React.js", short: "Komponentlarga asoslangan mashhur frontend kutubxonasi.", usage: "SPA (Single Page Application) va murakkab foydalanuvchi interfeyslarini qayta ishlatiluvchi komponentlarda qurishda ishlatiladi.", features: ["Komponentli arxitektura va Props", "Hooks (useState, useEffect, useMemo)", "Katta ekotizim va tezkor render"], stack: ["React", "JSX", "Hooks", "Router"] },
+        { name: "Vue.js", short: "Moslashuvchan, o‘rganishga qulay va reaktiv frontend freymvork.", usage: "Tezkor va silliq web ilovalar, boshqaruv panellari hamda interaktiv sahifalar yaratishda qo‘llaniladi.", features: ["Reaktiv ma'lumotlar bog‘lanishi", "Single File Components (.vue)", "Oddiy va tushunarli sintaksis"], stack: ["Vue 3", "Composition API", "Pinia", "Router"] },
+        { name: "Angular", short: "Korporativ darajadagi to‘liq funksional web freymvork.", usage: "Yirik bank, ERP, CRM va korporativ web tizimlarni standartlashtirilgan arxitekturada yaratishda ishlatiladi.", features: ["TypeScript asosidagi kuchli struktura", "Dependency Injection va RxJS", "Katta jamoalar uchun qat'iy qoidalar"], stack: ["Angular", "TypeScript", "RxJS", "CLI"] },
+        { name: "Next.js", short: "SSR va SSG qo‘llab-quvvatlovchi zamonaviy React freymvorki.", usage: "Yuqori SEO ko‘rsatkichli saytlar, e-commerce platformalar va full-stack web ilovalar yaratishda qo‘llaniladi.", features: ["Server-Side Rendering va Static Generation", "Avtomatik marshrutlash va optimallashtirish", "API routes va tezkor yuklanish"], stack: ["Next.js", "React", "SSR / SSG", "Routing"] },
+        { name: "Bootstrap", short: "Tayyor komponentlar va grid tizimiga ega CSS freymvork.", usage: "Tezkor prototiplar, admin panellar va moslashuvchan web sahifalarni qisqa muddatda yig‘ishda ishlatiladi.", features: ["12 ustunli responsive grid", "Tayyor navbar, modal va formalar", "Keng tarqalgan klasslar to‘plami"], stack: ["Bootstrap 5", "Grid", "Components", "Utilities"] },
+        { name: "Tailwind CSS", short: "Utility-first yondashuvdagi zamonaviy CSS freymvork.", usage: "Maxsus futuristik va individual dizaynlarni CSS fayllarni shishirmasdan tezkor yozishda ishlatiladi.", features: ["Utility klasslar orqali tezkor dizayn", "Responsive va dark mode oson sozlanadi", "Ishlatilmagan stillarni avtomatik tozalash"], stack: ["Tailwind CSS", "Utility Classes", "Responsive", "Dark Mode"] },
+        { name: "Responsive Web Design", short: "Barcha ekran o‘lchamlariga (telefon, planshet, desktop) moslashuv.", usage: "Smartfon, planshet, noutbuk va katta monitorlarda interfeysning buzilmasdan chiroyli ko‘rinishini ta'minlaydi.", features: ["Media queries va fluid o‘lchamlar", "Touch va desktop boshqaruv mosligi", "Mobil ustuvor (Mobile-First) dizayn"], stack: ["Media Queries", "Fluid Layout", "Viewport", "Mobile-First"] },
+        { name: "UI/UX Design", short: "Foydalanuvchi interfeysi (UI) va foydalanuvchi tajribasi (UX) dizayni.", usage: "Ilova va saytlarning qulayligi, mantiqiy oqimi, ranglar uyg‘unligi va vizual jozibadorligini loyihalashda ishlatiladi.", features: ["Wireframe, mockup va prototiplash", "Dizayn tizimlari va komponent kutubxonasi", "Foydalanuvchi ssenariylari tahlili"], stack: ["UI Design", "UX Research", "Wireframing", "Prototyping"] }
+      ]
+    },
+    {
+      id: "backend",
+      title: { uz: "B. Backend Development", ru: "B. Backend Development", en: "B. Backend Development" },
+      subtitle: {
+        uz: "Server mantiqi, ma'lumotlar bazasi, xavfsizlik va API arxitekturasi",
+        ru: "Серверная логика, базы данных, безопасность и API-архитектура",
+        en: "Server logic, databases, security, and API architecture"
+      },
+      accent: ["#059669", "#0284c7"],
+      symbol: "⚙️",
+      items: [
+        { name: "Node.js", short: "Server tomonida JavaScript ishga tushirish muhiti.", usage: "Real-time chatlar, API serverlar, streaming va yuqori tezlikdagi web xizmatlar yaratishda ishlatiladi.", features: ["Event-driven va non-blocking I/O", "Katta NPM kutubxonalar ekotizimi", "Frontend bilan yagona JS tili"], stack: ["Node.js", "Event Loop", "NPM", "Async I/O"] },
+        { name: "Express.js", short: "Node.js uchun tezkor va minimalistik web freymvork.", usage: "REST API yaratish, middleware zanjirlari qurish va backend marshrutlarni boshqarishda qo‘llaniladi.", features: ["Yengil va moslashuvchan routing", "Middleware orqali autentifikatsiya va loglar", "REST xizmatlarni tezkor ishga tushirish"], stack: ["Express.js", "Middleware", "Routing", "REST"] },
+        { name: "Python", short: "O‘qishga qulay, kuchli va ko‘p qirrali dasturlash tili.", usage: "Web backend, ma'lumotlar tahlili, avtomatlashtirish va sun'iy intellekt tizimlarida keng qo‘llaniladi.", features: ["Toza va tushunarli sintaksis", "Boy standart va tashqi kutubxonalar", "Tezkor prototiplash va ishlab chiqarish"], stack: ["Python 3", "OOP", "Asyncio", "Packages"] },
+        { name: "Django", short: "Python uchun mukammal va xavfsiz web freymvork.", usage: "Murakkab web portallar, admin panelli tizimlar va ma'lumotlar bazasiga boy loyihalarda ishlatiladi.", features: ["O‘rnatilgan ORM va Admin panel", "Xavfsizlik himoyalari (CSRF, XSS, SQLi)", "Tezkor backend ishlab chiqish"], stack: ["Django", "ORM", "Admin", "MVT"] },
+        { name: "Flask", short: "Python uchun ixcham va moslashuvchan mikro-freymvork.", usage: "Mikroservislar, AI modellarni API ko‘rinishida chiqarish va ixcham web ilovalarda qo‘llaniladi.", features: ["Minimalistik va erkin arxitektura", "Plaginlar orqali kengaytiriladigan", "API va prototiplar uchun qulay"], stack: ["Flask", "REST API", "Jinja2", "Microservices"] },
+        { name: "PHP", short: "Web loyihalar va saytlar uchun keng qo‘llaniladigan server tili.", usage: "Dinamik web saytlar, CRM tizimlar va kontent boshqaruv platformalarida ishlatiladi.", features: ["Web hostinglarda keng qo‘llab-quvvatlanadi", "Ma'lumotlar bazalari bilan oson integratsiya", "Katta tayyor yechimlar bazasi"], stack: ["PHP 8+", "Composer", "PDO", "Web Server"] },
+        { name: "Laravel", short: "Zamonaviy arxitekturaga ega mashhur PHP freymvork.", usage: "Zamonaviy web ilovalar, API platformalar, navbat tizimlari va autentifikatsiyani tez qurishda ishlatiladi.", features: ["Eloquent ORM va Blade shablonlari", "Queues, Jobs va Events mexanizmi", "Xavfsizlik va migratsiyalar tizimi"], stack: ["Laravel", "Eloquent", "Artisan", "REST"] },
+        { name: "Java", short: "Barqaror, kross-platformali va korporativ dasturlash tili.", usage: "Bank tizimlari, yirik enterprise backend va yuqori yuklamali tizimlarda qo‘llaniladi.", features: ["Kuchli tiplashtirish va JVM ekotizimi", "Ko‘p oqimli (multithreading) ishlash", "Yuqori ishonchlilik va miqyoslanish"], stack: ["Java", "JVM", "OOP", "Multithreading"] },
+        { name: "Spring Boot", short: "Java asosida mikroservis va enterprise backend yaratish freymvorki.", usage: "Zamonaviy mikroservis arxitekturasi, REST/gRPC xizmatlar va xavfsiz korporativ tizimlarda ishlatiladi.", features: ["Tezkor sozlash va auto-configuration", "Spring Security va Spring Data", "Mikroservislarga tayyor ekotizim"], stack: ["Spring Boot", "Spring Security", "JPA", "REST"] },
+        { name: "C#", short: "Zamonaviy obyektga yo‘naltirilgan dasturlash tili.", usage: "Backend xizmatlar, desktop dasturlar va o‘yin ishlab chiqishda keng qo‘llaniladi.", features: ["Kuchli tiplashtirish va LINQ", "Asinxron dasturlash (async/await)", "Keng imkoniyatli kutubxonalar"], stack: ["C#", ".NET", "LINQ", "Async/Await"] },
+        { name: "ASP.NET", short: "Yuqori unumdorlikka ega .NET web va API freymvorki.", usage: "Xavfsiz web API, korporativ portal va yuqori tezlikdagi backend xizmatlar yaratishda ishlatiladi.", features: ["Yuqori ishlash tezligi", "Dependency Injection va Middleware", "Kross-platformali (.NET Core)"], stack: ["ASP.NET Core", "Web API", "Entity Framework", "JWT"] },
+        { name: "REST API", short: "HTTP protokoli asosida ma'lumot almashish arxitekturasi.", usage: "Frontend, mobil ilovalar va tashqi servislar o‘rtasida JSON ma'lumot almashishda qo‘llaniladi.", features: ["GET, POST, PUT, DELETE metodlari", "Stateless va standart status kodlar", "Mobil va web ilovalar bilan oson ulanish"], stack: ["HTTP/HTTPS", "JSON", "Endpoints", "Auth"] },
+        { name: "GraphQL", short: "Mijozga faqat kerakli ma'lumotni olish imkonini beruvchi so‘rov tili.", usage: "Murakkab ma'lumot bog‘lanishlariga ega web va mobil ilovalarda samarali so‘rovlar uchun ishlatiladi.", features: ["Aniq va moslashuvchan so‘rovlar", "Ortiqcha ma'lumot yuklanishini kamaytiradi", "Yagona endpoint orqali boshqaruv"], stack: ["GraphQL", "Schema", "Queries", "Mutations"] }
+      ]
+    },
+    {
+      id: "ai",
+      title: { uz: "C. Sun'iy Intellekt (AI)", ru: "C. Искусственный Интеллект (AI)", en: "C. Artificial Intelligence (AI)" },
+      subtitle: {
+        uz: "Aqlli algoritmlar, neyron tarmoqlar, generativ AI va ma'lumotlar ilmi",
+        ru: "Умные алгоритмы, нейросети, генеративный ИИ и наука о данных",
+        en: "Intelligent algorithms, neural networks, generative AI, and data science"
+      },
+      accent: ["#7c3aed", "#db2777"],
+      symbol: "AI",
+      items: [
+        { name: "Machine Learning", short: "Ma'lumotlardan o‘rganib bashorat qiluvchi algoritmlar.", usage: "Tavsiya tizimlari, firibgarlikni aniqlash, narx bashorati va tasniflash vazifalarida ishlatiladi.", features: ["Supervised va Unsupervised o‘qitish", "Regressiya va klassifikatsiya modellari", "Modelni baholash va optimallashtirish"], stack: ["Scikit-learn", "NumPy", "Pandas", "ML Models"] },
+        { name: "Deep Learning", short: "Ko‘p qatlamli neyron tarmoqlar asosidagi chuqur o‘rganish.", usage: "Rasm, ovoz, matn va murakkab signallarni yuqori aniqlikda tahlil qilishda qo‘llaniladi.", features: ["Katta hajmdagi ma'lumotlarda yuqori aniqlik", "Avtomatik belgi (feature) ajratish", "GPU hisoblashlar bilan tezkor o‘qitish"], stack: ["Deep Learning", "GPU", "Backpropagation", "Embeddings"] },
+        { name: "Neural Networks", short: "Biologik miyadan ilhomlangan hisoblash tarmoqlari.", usage: "Naqsh tanish, bashorat qilish, tasvir qayta ishlash va generativ modellarning asosi hisoblanadi.", features: ["Qatlamlar (Input, Hidden, Output)", "Aktivatsiya funksiyalari va vaznlar", "CNN, RNN va Transformer arxitekturalari"], stack: ["CNN", "RNN", "Transformers", "Weights"] },
+        { name: "Generative AI", short: "Yangi matn, rasm, kod va audio yaratuvchi sun'iy intellekt.", usage: "Kontent yaratish, kod yozishga yordam berish, dizayn g‘oyalari va sun'iy yordamchilarda ishlatiladi.", features: ["Matn, kod va vizual generatsiya", "Kontekst asosida javob shakllantirish", "Ish unumdorligini keskin oshiradi"], stack: ["LLM", "Diffusion", "Prompting", "Fine-tuning"] },
+        { name: "ChatGPT", short: "Muloqot, tahlil, kodlash va g‘oyalar generatsiyasi uchun AI tizimi.", usage: "Ta'lim, dasturlash, tarjima, hujjat tahlili va mijozlarga yordam botlarida qo‘llaniladi.", features: ["Tabiiy tilda muloqot olib borish", "Kod tahlili, yozish va tushuntirish", "Murakkab vazifalarni bosqichma-bosqich yechish"], stack: ["LLM", "Prompt Engineering", "API", "Assistants"] },
+        { name: "Computer Vision", short: "Kamera va tasvirlar orqali dunyoni ko‘rish va tahlil qilish.", usage: "Yuzni tanish, transport oqimini nazorat qilish, tibbiy tahlil va robot ko‘rish tizimlarida ishlatiladi.", features: ["Obyektlarni aniqlash va kuzatish", "Tasvir segmentatsiyasi", "Real vaqtda video oqimini tahlil qilish"], stack: ["OpenCV", "Object Detection", "CNN", "Vision Models"] },
+        { name: "Natural Language Processing", short: "Inson tilini tushunish, tahlil qilish va yaratish texnologiyasi.", usage: "Tarjimonlar, ovozli yordamchilar, chat-botlar va matn tahlili tizimlarida ishlatiladi.", features: ["Matnni tasniflash va sentiment tahlili", "Tarjima va savol-javob tizimlari", "Tokenizatsiya va til modellari"], stack: ["NLP", "Tokenization", "Transformers", "Embeddings"] },
+        { name: "Robotics AI", short: "Robotlarga avtonom qaror qabul qilish imkonini beruvchi AI.", usage: "Avtonom robotlar, dronlar va aqlli manipulyatorlarni murakkab muhitda boshqarishda ishlatiladi.", features: ["Muhitni xaritalash va navigatsiya", "Sensor va kamera ma'lumotlarini birlashtirish", "Mustaqil harakat rejalashtirish"], stack: ["SLAM", "Computer Vision", "Path Planning", "Control"] },
+        { name: "Data Science", short: "Ma'lumotlardan foydali bilim va qarorlar chiqarish fani.", usage: "Biznes tahlili, prognozlash, ilmiy tadqiqotlar va mahsulot metrikalarini o‘rganishda ishlatiladi.", features: ["Ma'lumotlarni tozalash va tahlil qilish", "Statistik modellashtirish va vizualizatsiya", "A/B testlar va qaror qabul qilish"], stack: ["Python", "Pandas", "SQL", "Visualization"] },
+        { name: "TensorFlow", short: "Google tomonidan yaratilgan mashhur ML va DL kutubxonasi.", usage: "Neyron tarmoqlarni qurish, o‘qitish va server, mobil hamda web muhitda ishga tushirishda ishlatiladi.", features: ["Kuchli Keras yuqori darajali API", "Production muhitga mos deploy vositalari", "Katta hamjamiyat va tayyor modellar"], stack: ["TensorFlow", "Keras", "TF Lite", "Neural Nets"] },
+        { name: "PyTorch", short: "Moslashuvchan va ilmiy-amaliy tadqiqotlarda mashhur DL freymvork.", usage: "Chuqur o‘rganish, zamonaviy LLM va computer vision modellarini yaratishda keng ishlatiladi.", features: ["Dinamik hisoblash grafiklari", "Python bilan tabiiy integratsiya", "Tezkor eksperiment va model o‘qitish"], stack: ["PyTorch", "Tensors", "Autograd", "Deep Learning"] },
+        { name: "AI Automation", short: "Jarayonlarni AI agentlar va workflow vositalari bilan avtomatlashtirish.", usage: "Takrorlanuvchi ofis, aloqa, ma'lumot yig‘ish va boshqaruv jarayonlarini avtomatlashtirishda ishlatiladi.", features: ["AI agentlar va webhook integratsiyalar", "Hujjat va so‘rovlarni avtomatik qayta ishlash", "Vaqt va resurslarni tejash"], stack: ["AI Agents", "APIs", "Workflows", "Automation"] }
+      ]
+    },
+    {
+      id: "robotics",
+      title: { uz: "D. Robototexnika", ru: "D. Робототехника", en: "D. Robotics" },
+      subtitle: {
+        uz: "Elektronika, sensorlar, mikrokontrollerlar va aqlli robot qurilmalar",
+        ru: "Электроника, датчики, микроконтроллеры и умные робототехнические системы",
+        en: "Electronics, sensors, microcontrollers, and smart robotic systems"
+      },
+      accent: ["#ea580c", "#eab308"],
+      symbol: "💮",
+      items: [
+        { name: "Arduino", short: "Elektronika va prototiplash uchun mashhur mikrokontroller platformasi.", usage: "Sensorlar, motorlar, LED tizimlar va interaktiv qurilmalarni tez yig‘ish hamda dasturlashda ishlatiladi.", features: ["Qulay C/C++ muhiti va keng shieldlar", "Analog va raqamli pinlar bilan ishlash", "Ta'lim va prototiplash uchun ideal"], stack: ["Arduino", "C/C++", "Sensors", "Servos"] },
+        { name: "Raspberry Pi", short: "Kredit karta o‘lchamidagi kuchli mini-kompyuter.", usage: "Robot miyasi, smart-uy markazi, kamera tahlili va Linux asosidagi qurilmalarda ishlatiladi.", features: ["To‘liq Linux operatsion tizimi", "GPIO pinlar, Wi-Fi, Bluetooth va kamera", "Python va AI modellarini ishga tushirish"], stack: ["Raspberry Pi", "Linux", "Python", "GPIO"] },
+        { name: "LEGO Robotics", short: "Modulli konstruktor va dasturlash orqali robototexnika.", usage: "Algoritmik fikrlash, mexanika, sensorlar va robot harakatlarini o‘rganishda qo‘llaniladi.", features: ["Tez yig‘iluvchi mustahkam mexanizmlar", "Motor va datchiklar bilan aniq boshqaruv", "Musobaqa va loyihalar uchun qulay"], stack: ["LEGO Mindstorms / SPIKE", "Motors", "Sensors", "Blocks / Python"] },
+        { name: "Industrial Robotics", short: "Zavod va ishlab chiqarish liniyalaridagi sanoat robotlari.", usage: "Avtomobilsozlik, payvandlash, qadoqlash va aniq yig‘uv jarayonlarida ishlatiladi.", features: ["Yuqori aniqlik va takrorlanuvchanlik", "Og‘ir yuk ko‘tarish va xavfsizlik zonalari", "24/7 uzluksiz ishlash qobiliyati"], stack: ["Manipulators", "Kinematics", "PLC", "Safety Sensors"] },
+        { name: "Mobile Robots", short: "G‘ildirakli yoki gusenitsali harakatlanuvchi robot platformalar.", usage: "Ombor logistikasi, yetkazib berish, qutqaruv va ko‘rik vazifalarida ishlatiladi.", features: ["Turli sirtlarda harakatlanish", "To‘siqlarni aylanib o‘tish va navigatsiya", "Batareya energiyasini samarali boshqarish"], stack: ["Wheel Odometry", "Motor Drivers", "LiDAR", "Navigation"] },
+        { name: "Autonomous Robots", short: "Inson aralashuvisiz muhitni anglab harakatlanuvchi robotlar.", usage: "Avtonom yetkazib berish, aqlli omborlar va murakkab maydonlarda ishlatiladi.", features: ["Sensor fusion va xaritalash", "Mustaqil yo‘nalish tanlash", "Xavfni aniqlab to‘xtash yoki burilish"], stack: ["Autonomous Nav", "SLAM", "Sensors", "Control Loop"] },
+        { name: "Drone Programming", short: "Uchuvchisiz uchish apparatlari (UAV) parvozi va missiyalarini kodlash.", usage: "Aerofotosuratga olish, qishloq xo‘jaligi monitoringi, tekshiruv va avtonom parvozlarda ishlatiladi.", features: ["Barqarorlashtirish va GPS/optik navigatsiya", "Avtomatik marshrut va missiya ssenariylari", "Kamera va telemetriya ma'lumotlari"], stack: ["Flight Controllers", "Telemetry", "Autonomous Flight", "Vision"] },
+        { name: "Robot Sensors", short: "Robotga atrof-muhitni sezish imkonini beruvchi datchiklar.", usage: "Masofa, harorat, yorug‘lik, burchak, bosim va gazni o‘lchashda qo‘llaniladi.", features: ["Ultrasonik, IR, LiDAR va IMU sensorlar", "Aniq o‘lchov va signal filtrlash", "Qaror qabul qilish uchun kirish ma'lumoti"], stack: ["Ultrasonic", "IMU / Gyro", "LiDAR", "IR & Temp"] },
+        { name: "Smart Systems", short: "Sensorlar, tarmoq va avtomatik boshqaruv birlashgan tizimlar.", usage: "Aqlli uy, aqlli issiqxona, energiya tejash va avtomatlashtirilgan binolarda ishlatiladi.", features: ["Sharoitga qarab avtomatik javob", "Masofadan monitoring va boshqaruv", "Energiya sarfini optimallashtirish"], stack: ["Automation", "Relays", "Controllers", "Dashboards"] },
+        { name: "IoT", short: "Internet of Things — qurilmalarning internet orqali bog‘lanishi.", usage: "Masofaviy monitoring, aqlli qurilmalar va bulutli telemetriya tizimlarida ishlatiladi.", features: ["Qurilmalardan bulutga ma'lumot uzatish", "Mobil va web orqali real vaqt boshqaruvi", "Wi-Fi, MQTT va simsiz protokollar"], stack: ["MQTT", "Wi-Fi / BLE", "Cloud Telemetry", "Smart Devices"] },
+        { name: "Embedded Systems", short: "Muayyan qurilma ichiga o‘rnatilgan maxsus kompyuter tizimlari.", usage: "Maishiy texnika, tibbiy asboblar, avtomobil bloklari va sanoat kontrollerlarida ishlatiladi.", features: ["Real vaqtda ishlash (RTOS) imkoniyati", "Kam quvvat sarfi va yuqori barqarorlik", "Uskuna darajasida to‘g‘ridan-to‘g‘ri boshqaruv"], stack: ["Microcontrollers", "C / C++", "RTOS", "Hardware Interfacing"] }
+      ]
+    },
+    {
+      id: "programming",
+      title: { uz: "E. Dasturlash Olami", ru: "E. Мир Программирования", en: "E. World of Programming" },
+      subtitle: {
+        uz: "Dasturlashning barcha asosiy turlari, tillar va zamonaviy IT sohalari",
+        ru: "Основные направления разработки, языки программирования и IT-инфраструктура",
+        en: "Core software engineering domains, programming languages, and IT infrastructure"
+      },
+      accent: ["#2563eb", "#0891b2"],
+      symbol: "💻",
+      items: [
+        { name: "Web Development", short: "Veb-saytlar, web ilovalar va onlayn platformalar yaratish.", usage: "Startaplar, biznes saytlari, e-commerce va web servislar qurishda ishlatiladi.", features: ["Frontend va Backend integratsiyasi", "Brauzer standartlari va xavfsizlik", "Yuqori tezlik va moslashuvchanlik"], stack: ["HTML/CSS/JS", "APIs", "Databases", "Web Apps"] },
+        { name: "Mobile Development", short: "iOS va Android smartfonlar uchun mobil ilovalar yaratish.", usage: "Foydalanuvchilar qo‘lidagi mobil ilovalar, fintech va xizmat dasturlarida ishlatiladi.", features: ["Native va cross-platform yondashuvlar", "Push-bildirishnomalar va sensorlar", "Silliq mobil interfeys va offline rejim"], stack: ["Android", "iOS", "Mobile UI", "APIs"] },
+        { name: "Desktop Development", short: "Kompyuter operatsion tizimlari uchun dasturlar yaratish.", usage: "Hisob-kitob, muhandislik, media va lokal unumdorlik dasturlarida ishlatiladi.", features: ["Mahalliy tizim resurslariga to‘g‘ri kirish", "Barqaror ishlash va fayl tizimi bilan ish", "Windows, macOS va Linux qo‘llovi"], stack: ["Desktop Apps", "File System", "Native UI", "Cross-platform"] },
+        { name: "Game Development", short: "2D va 3D kompyuter hamda mobil o‘yinlar yaratish.", usage: "Interaktiv o‘yinlar, simulyatorlar va virtual muhitlar ishlab chiqishda ishlatiladi.", features: ["Game loop, fizika va animatsiyalar", "AI raqiblar, darajalar va ovoz effekti", "Grafika va FPS optimallashtirish"], stack: ["Game Loop", "Physics", "3D/2D", "Shaders & AI"] },
+        { name: "Python Programming", short: "Universal, tezkor o‘rganiladigan va kuchli dasturlash tili.", usage: "Backend, avtomatlashtirish, skriptlar, Data Science va AI loyihalarida ishlatiladi.", features: ["Kuchli kutubxonalar ekotizimi", "Qisqa va o‘qilishi oson kod", "Katta jamoa va keng qo‘llanilish"], stack: ["Python", "Scripting", "APIs", "Data & AI"] },
+        { name: "Java Programming", short: "Kross-platformali va yirik tizimlar uchun mustahkam til.", usage: "Korporativ backend, moliyaviy tizimlar va Android ekotizimida qo‘llaniladi.", features: ["Write Once, Run Anywhere (JVM)", "Kuchli OOP va xavfsizlik modeli", "Uzoq muddatli barqarorlik"], stack: ["Java", "OOP", "JVM", "Enterprise"] },
+        { name: "C Programming", short: "Tizimli dasturlash va past darajali boshqaruv asosi.", usage: "Operatsion tizimlar, drayverlar, mikrokontrollerlar va yuqori tezlikdagi modullarda ishlatiladi.", features: ["Xotira ustidan bevosita nazorat", "Minimal overhead va yuqori tezlik", "Ko‘plab zamonaviy tillarga poydevor"], stack: ["C", "Pointers", "Memory", "Systems"] },
+        { name: "C++ Programming", short: "Yuqori unumdorlikli dasturlar, o‘yin dvigatellari va tizimlar tili.", usage: "O‘yinlar, 3D grafika, real-time tizimlar, robototexnika va moliyaviy dvigatellarda ishlatiladi.", features: ["Protsedural, OOP va generic dasturlash", "Maksimal hisoblash tezligi", "Kuchli resurs boshqaruvi"], stack: ["C++", "STL", "Performance", "Systems"] },
+        { name: "C# Programming", short: "Zamonaviy, tiplashtirilgan va kuchli obyektga yo‘naltirilgan til.", usage: ".NET web ilovalar, biznes tizimlar va o‘yin ishlab chiqishda qo‘llaniladi.", features: ["Zamonaviy til konstruksiyalari", "Asinxronlik va LINQ imkoniyatlari", "Kuchli tooling va xavfsizlik"], stack: ["C#", ".NET", "OOP", "Async"] },
+        { name: "JavaScript Programming", short: "Web va full-stack muhitning asosiy dasturlash tili.", usage: "Interaktiv saytlar, web ilovalar, Node.js serverlar va avtomatlashtirishda ishlatiladi.", features: ["Brauzer va serverda ishlaydi", "Asinxron hodisalarga boy model", "Keng kutubxona va freymvorklar"], stack: ["JavaScript", "Async", "Web", "Node"] },
+        { name: "Kotlin", short: "Android va kross-platformali dasturlash uchun zamonaviy til.", usage: "Zamonaviy Android ilovalar va server backend yechimlarida ishlatiladi.", features: ["Null-safety va ixcham sintaksis", "Java bilan 100% moslik", "Coroutines orqali qulay asinxronlik"], stack: ["Kotlin", "Android", "Coroutines", "Multiplatform"] },
+        { name: "Swift", short: "Apple qurilmalari (iOS, macOS, watchOS) uchun zamonaviy til.", usage: "iPhone va iPad ilovalarini yuqori tezlik va xavfsizlik bilan yaratishda ishlatiladi.", features: ["Xavfsiz va tezkor sintaksis", "Apple UI va tizim APIlari bilan uyg‘unlik", "Zamonaviy xotira boshqaruvi"], stack: ["Swift", "iOS", "Apple Ecosystem", "UI"] },
+        { name: "Go", short: "Google yaratgan sodda, tezkor va parallel tizimlar tili.", usage: "Mikroservislar, bulutli infratuzilma, tarmoq xizmatlari va yuqori yuklamali APIlarda ishlatiladi.", features: ["Goroutines bilan oson parallelizm", "Tezkor kompilyatsiya va yagona binary", "Oddiy va o‘qilishi oson kod"], stack: ["Golang", "Goroutines", "Microservices", "Cloud"] },
+        { name: "Rust", short: "Xotira xavfsizligi va yuqori tezlikka ega tizimli til.", usage: "Xavfsiz tizim modullari, blokcheyn, webassembly va yuqori unumdor servislarda ishlatiladi.", features: ["Garbage collector-siz xotira xavfsizligi", "Zero-cost abstraksiyalar", "Yuqori ishonchlilik va tezlik"], stack: ["Rust", "Ownership", "Performance", "Safety"] },
+        { name: "SQL", short: "Relyatsion ma'lumotlar bazalarini boshqarish va so‘rov tili.", usage: "Foydalanuvchilar, buyurtmalar, tranzaksiyalar va analitik hisobotlar bilan ishlashda ishlatiladi.", features: ["JOIN, indeksatsiya va tranzaksiyalar", "Ma'lumotlar yaxlitligi va aniqligi", "Barcha biznes tizimlarning asosi"], stack: ["SQL", "Relational DB", "Queries", "Indexes"] },
+        { name: "Cybersecurity", short: "Tizimlar, tarmoqlar va ma'lumotlarni kiberhujumlardan himoyalash.", usage: "Web xavfsizlik, zaifliklarni aniqlash, shifrlash va infrastrukturani muhofaza qilishda ishlatiladi.", features: ["Zaiflik auditi va himoya choralari", "Autentifikatsiya va shifrlash tamoyillari", "Hodisalarni monitoring qilish"], stack: ["Security", "Encryption", "Auth", "Network Defense"] },
+        { name: "DevOps", short: "Dastur ishlab chiqish va server infratuzilmasini avtomatlashtirish.", usage: "CI/CD jarayonlari, konteynerizatsiya va serverlarda xatoliksiz reliz qilishda ishlatiladi.", features: ["Avtomatik test va deploy (CI/CD)", "Konteynerlar va muhit bir xilligi", "Monitoring va barqarorlik"], stack: ["CI/CD", "Containers", "Linux", "Automation"] },
+        { name: "Cloud Computing", short: "Hisoblash resurslari va xizmatlarini bulut orqali boshqarish.", usage: "Miqyoslanuvchi serverlar, saqlash omborlari va global web ilovalarda ishlatiladi.", features: ["Talabga qarab resurs kengaytirish", "Yuqori mavjudlik (High Availability)", "Infratuzilmani tez boshqarish"], stack: ["Cloud", "Scalability", "Storage", "Services"] },
+        { name: "Blockchain", short: "Taqsimlangan va kriptografik himoyalangan ma'lumotlar zanjiri.", usage: "Smart-kontraktlar, raqamli aktivlar va shaffof tekshiruv tizimlarida ishlatiladi.", features: ["Markazlashmagan yozuvlar", "Kriptografik yaxlitlik", "Smart-kontrakt mantiqi"], stack: ["Blockchain", "Cryptography", "Smart Contracts", "Nodes"] },
+        { name: "Data Analytics", short: "Ma'lumotlarni tahlil qilib biznes qarorlarini qo‘llab-quvvatlash.", usage: "Savdo tahlili, dashboardlar, foydalanuvchi xulqi va KPI ko‘rsatkichlarini o‘rganishda ishlatiladi.", features: ["Metrikalar va trendlarni aniqlash", "Vizual hisobotlar va dashboardlar", "Aniq raqamlarga asoslangan qarorlar"], stack: ["SQL", "Analytics", "Dashboards", "Insights"] }
+      ]
+    }
+  ];
 
-/* ---------- CHESS ENGINE ---------- */
-const CH={
-  d:[0,2,3],
-  init(){const b=Array(64).fill(null),o='RNBQKBNR';for(let c=0;c<8;c++){b[c]='b'+o[c];b[8+c]='bP';b[48+c]='wP';b[56+c]='w'+o[c]}return{b,t:'w',cs:{wK:1,wQ:1,bK:1,bQ:1},ep:-1,hm:0}},
-  att(b,s,by){const r=s>>3,c=s&7,P=(rr,cc)=>ok(rr,cc)?b[rr*8+cc]:undefined;
-    const pr=by=='w'?r+1:r-1;for(const dc of[-1,1])if(P(pr,c+dc)==by+'P')return 1;
-    for(const[dr,dc]of N8)if(P(r+dr,c+dc)==by+'N')return 1;
-    for(const[dr,dc]of D8){const k=(dr&&dc)?'B':'R';for(let i=1;;i++){const p=P(r+dr*i,c+dc*i);if(p===undefined)break;if(p){if(p[0]==by&&(p[1]=='Q'||p[1]==k||(i==1&&p[1]=='K')))return 1;break}}}
-    return 0},
-  pseudo(st){const{b,t,cs,ep}=st,o=[],e=t=='w'?'b':'w',add=(f,to,x)=>o.push({f,t:to,...x});
-    for(let f=0;f<64;f++){const p=b[f];if(!p||p[0]!=t)continue;const r=f>>3,c=f&7,k=p[1];
-      if(k=='P'){const d=t=='w'?-1:1,s0=t=='w'?6:1,pr=t=='w'?0:7;
-        const push=to=>{if(to>>3==pr)for(const q of'QRBN')add(f,to,{pr:q});else add(f,to)};
-        if(!b[f+d*8]){push(f+d*8);if(r==s0&&!b[f+d*16])add(f,f+d*16,{dp:1})}
-        for(const dc of[-1,1]){const cc=c+dc;if(cc<0||cc>7)continue;const to=f+d*8+dc;
-          if(b[to]&&b[to][0]==e)push(to);else if(to==ep)add(f,to,{x:to-d*8})}}
-      else if(k=='N'||k=='K'){
-        for(const[dr,dc]of k=='N'?N8:D8){const rr=r+dr,cc=c+dc;if(!ok(rr,cc))continue;const q=b[rr*8+cc];if(!q||q[0]==e)add(f,rr*8+cc)}
-        if(k=='K'&&f==(t=='w'?60:4)&&!CH.att(b,f,e)){
-          if(cs[t+'K']&&!b[f+1]&&!b[f+2]&&b[f+3]==t+'R'&&!CH.att(b,f+1,e)&&!CH.att(b,f+2,e))add(f,f+2,{rk:[f+3,f+1]});
-          if(cs[t+'Q']&&!b[f-1]&&!b[f-2]&&!b[f-3]&&b[f-4]==t+'R'&&!CH.att(b,f-1,e)&&!CH.att(b,f-2,e))add(f,f-2,{rk:[f-4,f-1]})}}
-      else for(const[dr,dc]of D8){const dg=dr&&dc;if((k=='B'&&!dg)||(k=='R'&&dg))continue;
-        for(let i=1;;i++){const rr=r+dr*i,cc=c+dc*i;if(!ok(rr,cc))break;const q=b[rr*8+cc];if(!q)add(f,rr*8+cc);else{if(q[0]==e)add(f,rr*8+cc);break}}}}
-    return o},
-  apply(st,m){const b=st.b.slice(),p=b[m.f],t=st.t,cs={...st.cs},cap=!!st.b[m.t]||m.x!=null;
-    b[m.t]=m.pr?t+m.pr:p;b[m.f]=null;if(m.x!=null)b[m.x]=null;
-    if(m.rk){b[m.rk[1]]=b[m.rk[0]];b[m.rk[0]]=null}
-    if(p[1]=='K'){cs[t+'K']=0;cs[t+'Q']=0}
-    for(const s of[m.f,m.t]){if(s==63)cs.wK=0;if(s==56)cs.wQ=0;if(s==7)cs.bK=0;if(s==0)cs.bQ=0}
-    return{b,t:t=='w'?'b':'w',cs,ep:m.dp?(m.f+m.t)/2:-1,hm:(p[1]=='P'||cap)?0:st.hm+1}},
-  moves(st){const t=st.t,e=t=='w'?'b':'w';return CH.pseudo(st).filter(m=>{const n=CH.apply(st,m);return!CH.att(n.b,n.b.indexOf(t+'K'),e)})},
-  chk(st){return CH.att(st.b,st.b.indexOf(st.t+'K'),st.t=='w'?'b':'w')},
-  over(st,ms){
-    if(!ms.length)return CH.chk(st)?{w:st.t=='w'?'b':'w',why:'checkmate'}:{w:null,why:'stalemate'};
-    if(st.hm>=100)return{w:null,why:'draw'};
-    const pc=st.b.filter(x=>x&&x[1]!='K');
-    if(!pc.length||(pc.length==1&&/[NB]/.test(pc[0][1])))return{w:null,why:'draw'};
-    return null},
-  ev(st){let s=0;for(let i=0;i<64;i++){const p=st.b[i];if(!p)continue;const r=i>>3,c=i&7,k=p[1],cen=4-(Math.abs(r-3.5)+Math.abs(c-3.5))/2;
-    let v=PV[k]+(k=='P'||k=='N'||k=='B'?cen*6:0);if(k=='P')v+=(p[0]=='w'?6-r:r-1)*6;
-    s+=p[0]=='w'?v:-v}return s},
-  ord(st,m){return(m.x!=null?100:0)+(st.b[m.t]?PV[st.b[m.t][1]]+10:0)+(m.pr?800:0)},
-  note(st,m){const p=st.b[m.f];if(m.rk)return m.t>m.f?'O-O':'O-O-O';
-    return(p[1]=='P'?'':p[1])+sq(m.f)+(st.b[m.t]||m.x!=null?'x':'-')+sq(m.t)+(m.pr?'='+m.pr:'')},
-  glyph(p){return`<span class="pc ${p[0]}">${GL[p[1]]}\uFE0E</span>`},
-  col(p){return p[0]},n0:16
-};
+  // ==========================================================================
+  // 4. COURSES, TEACHERS & STUDENT PROJECTS DATA
+  // ==========================================================================
+  const COURSES_DATA = [
+    {
+      title: { uz: "Frontend & UI/UX Engineer", ru: "Frontend & UI/UX Engineer", en: "Frontend & UI/UX Engineer" },
+      duration: { uz: "6 oy", ru: "6 месяцев", en: "6 months" },
+      level: { uz: "Beginner → Intermediate", ru: "Beginner → Intermediate", en: "Beginner → Intermediate" },
+      trackValue: "Frontend Development",
+      desc: {
+        uz: "HTML, CSS, JavaScript, TypeScript, React, Tailwind va UI/UX asoslari bilan zamonaviy web ilovalar yaratish.",
+        ru: "Создание современных веб-приложений на HTML, CSS, JavaScript, TypeScript, React, Tailwind и основам UI/UX.",
+        en: "Build modern web apps using HTML, CSS, JavaScript, TypeScript, React, Tailwind, and UI/UX fundamentals."
+      }
+    },
+    {
+      title: { uz: "Backend & API Architecture", ru: "Backend & API Architecture", en: "Backend & API Architecture" },
+      duration: { uz: "6 oy", ru: "6 месяцев", en: "6 months" },
+      level: { uz: "Intermediate", ru: "Intermediate", en: "Intermediate" },
+      trackValue: "Backend Development",
+      desc: {
+        uz: "Node.js, Python, SQL, REST API va xavfsiz server arxitekturasini amaliy loyihalar orqali o‘rganish.",
+        ru: "Проектирование серверов, баз данных SQL и REST API на Node.js и Python на реальных задачах.",
+        en: "Design servers, SQL databases, and REST APIs with Node.js and Python through practical projects."
+      }
+    },
+    {
+      title: { uz: "Sun'iy Intellekt & Data Science", ru: "Искусственный Интеллект и Data Science", en: "Artificial Intelligence & Data Science" },
+      duration: { uz: "7 oy", ru: "7 месяцев", en: "7 months" },
+      level: { uz: "Intermediate → Advanced", ru: "Intermediate → Advanced", en: "Intermediate → Advanced" },
+      trackValue: "Sun'iy Intellekt (AI)",
+      desc: {
+        uz: "Machine Learning, Deep Learning, Computer Vision, NLP, TensorFlow, PyTorch va AI avtomatlashtirish.",
+        ru: "Машинное обучение, нейросети, Computer Vision, NLP, TensorFlow, PyTorch и AI-автоматизация.",
+        en: "Machine Learning, Deep Learning, Computer Vision, NLP, TensorFlow, PyTorch, and AI automation."
+      }
+    },
+    {
+      title: { uz: "Robototexnika & IoT Muhandisligi", ru: "Робототехника и IoT Инженерия", en: "Robotics & IoT Engineering" },
+      duration: { uz: "5 oy", ru: "5 месяцев", en: "5 months" },
+      level: { uz: "Beginner → Intermediate", ru: "Beginner → Intermediate", en: "Beginner → Intermediate" },
+      trackValue: "Robototexnika",
+      desc: {
+        uz: "Arduino, Raspberry Pi, sensorlar, motorlar, avtonom robotlar va IoT qurilmalarini yig‘ish hamda dasturlash.",
+        ru: "Сборка и программирование роботов и IoT-устройств на Arduino, Raspberry Pi и датчиках.",
+        en: "Build and program robots and IoT devices using Arduino, Raspberry Pi, sensors, and actuators."
+      }
+    }
+  ];
 
-/* ---------- CHECKERS ENGINE (Russian draughts) ---------- */
-const CK={
-  d:[0,3,5],
-  init(){const b=Array(64).fill(null);for(let i=0;i<64;i++){const r=i>>3,c=i&7;if((r+c)%2){if(r<3)b[i]='b';else if(r>4)b[i]='w'}}return{b,t:'w',hm:0}},
-  jumps(b,f,king,t,cps){const o=[];
-    for(const[dr,dc]of DG){let r=(f>>3)+dr,c=(f&7)+dc;
-      if(king)while(ok(r,c)&&!b[r*8+c]){r+=dr;c+=dc}
-      if(!ok(r,c))continue;const s=r*8+c,q=b[s];
-      if(!q||q.toLowerCase()==t||cps.includes(s))continue;
-      let r2=r+dr,c2=c+dc;
-      while(ok(r2,c2)&&!b[r2*8+c2]){o.push([s,r2*8+c2]);if(!king)break;r2+=dr;c2+=dc}}
-    return o},
-  seqs(b0,f,t){const out=[],b=b0.slice(),king0=b[f]==b[f].toUpperCase(),pr=t=='w'?0:7;b[f]=null;
-    const go=(pos,king,cps,path)=>{let any=0;
-      for(const[s,l]of CK.jumps(b,pos,king,t,cps)){any=1;go(l,king||(l>>3)==pr,[...cps,s],[...path,l])}
-      if(!any&&cps.length)out.push({f,path,caps:cps,t:path[path.length-1]})};
-    go(f,king0,[],[]);return out},
-  moves(st){const{b,t}=st;const caps=[];
-    for(let f=0;f<64;f++)if(b[f]&&b[f].toLowerCase()==t)caps.push(...CK.seqs(b,f,t));
-    if(caps.length)return caps;
-    const o=[];
-    for(let f=0;f<64;f++){const p=b[f];if(!p||p.toLowerCase()!=t)continue;const k=p==p.toUpperCase();
-      for(const[dr,dc]of DG){if(!k&&dr!=(t=='w'?-1:1))continue;let r=(f>>3)+dr,c=(f&7)+dc;
-        while(ok(r,c)&&!b[r*8+c]){o.push({f,t:r*8+c,path:[r*8+c],caps:[]});if(!k)break;r+=dr;c+=dc}}}
-    return o},
-  apply(st,m){const b=st.b.slice(),p=b[m.f],pr=st.t=='w'?0:7;b[m.f]=null;m.caps.forEach(s=>{b[s]=null});
-    const king=p==p.toUpperCase()||m.path.some(s=>(s>>3)==pr);
-    b[m.t]=king?st.t.toUpperCase():p;
-    return{b,t:st.t=='w'?'b':'w',hm:(m.caps.length||p==p.toLowerCase())?0:st.hm+1}},
-  chk(){return false},
-  over(st,ms){if(!ms.length)return{w:st.t=='w'?'b':'w',why:'nomoves'};if(st.hm>=30)return{w:null,why:'draw'};return null},
-  ev(st){let s=0;for(let i=0;i<64;i++){const p=st.b[i];if(!p)continue;const r=i>>3,c=i&7,k=p==p.toUpperCase(),w=p.toLowerCase()=='w';
-    let v=k?320:100+(w?7-r:r)*6;v+=(3.5-Math.abs(c-3.5))*2;s+=w?v:-v}return s},
-  ord(st,m){return m.caps.length},
-  note(st,m){return sq(m.f)+(m.caps.length?'x'+m.path.map(sq).join('x'):'-'+sq(m.t))},
-  glyph(p){return`<span class="ck ${p.toLowerCase()}">${p==p.toUpperCase()?'♛':''}</span>`},
-  col(p){return p.toLowerCase()},n0:12
-};
+  const MENTORS_DATA = [
+    {
+      name: "Sanjarbek Karimov",
+      role: { uz: "Lead Frontend & UI Mentor", ru: "Lead Frontend & UI Ментор", en: "Lead Frontend & UI Mentor" },
+      exp: { uz: "6+ yil tajriba", ru: "6+ лет опыта", en: "6+ yrs experience" },
+      avatar: makeSvgDataUrl("S. KARIMOV", "#1d4ed8", "#06b6d4", "👨‍💻"),
+      bio: {
+        uz: "Interaktiv web interfeyslar, React arxitekturasi va dizayn tizimlari bo‘yicha amaliy mentor.",
+        ru: "Практический наставник по веб-интерфейсам, архитектуре React и дизайн-системам.",
+        en: "Hands-on mentor specializing in interactive web interfaces, React architecture, and design systems."
+      }
+    },
+    {
+      name: "Madina Rustamova",
+      role: { uz: "AI & Data Science Engineer", ru: "AI & Data Science Инженер", en: "AI & Data Science Engineer" },
+      exp: { uz: "5+ yil tajriba", ru: "5+ лет опыта", en: "5+ yrs experience" },
+      avatar: makeSvgDataUrl("M. RUSTAMOVA", "#7c3aed", "#ec4899", "👩‍🔬"),
+      bio: {
+        uz: "Neyron tarmoqlar, kompyuter ko‘rishi va ma'lumotlar tahlili bo‘yicha loyihalar yetakchisi.",
+        ru: "Руководитель проектов по нейронным сетям, компьютерному зрению и анализу данных.",
+        en: "Project lead focused on neural networks, computer vision, and applied data analytics."
+      }
+    },
+    {
+      name: "Jasurbek Tursunov",
+      role: { uz: "Robotics & Embedded Mentor", ru: "Ментор по Робототехнике и IoT", en: "Robotics & Embedded Mentor" },
+      exp: { uz: "7+ yil tajriba", ru: "7+ лет опыта", en: "7+ yrs experience" },
+      avatar: makeSvgDataUrl("J. TURSUNOV", "#ea580c", "#eab308", "🤖"),
+      bio: {
+        uz: "Mikrokontrollerlar, sensorli robotlar va aqlli IoT qurilmalarini amaliy yig‘ish mutaxassisi.",
+        ru: "Специалист по микроконтроллерам, сенсорным роботам и умным IoT-системам.",
+        en: "Specialist in microcontrollers, sensor-driven robots, and connected IoT systems."
+      }
+    },
+    {
+      name: "Dilshod Aliyev",
+      role: { uz: "Backend & Systems Architect", ru: "Backend & Systems Архитектор", en: "Backend & Systems Architect" },
+      exp: { uz: "6+ yil tajriba", ru: "6+ лет опыта", en: "6+ yrs experience" },
+      avatar: makeSvgDataUrl("D. ALIYEV", "#059669", "#0284c7", "⚡"),
+      bio: {
+        uz: "API xavfsizligi, ma'lumotlar bazalari va barqaror server tizimlarini loyihalash o‘qituvchisi.",
+        ru: "Преподаватель по проектированию API, баз данных и надежных серверных систем.",
+        en: "Instructor in API design, relational databases, and resilient backend systems."
+      }
+    }
+  ];
 
-/* ---------- AI (negamax + alpha-beta) ---------- */
-function search(G,st,d,a,b){
-  if(!d)return G.ev(st)*(st.t=='w'?1:-1);
-  const ms=G.moves(st),o=G.over(st,ms);
-  if(o)return o.w?-1e5-d:0;
-  ms.sort((x,y)=>G.ord(st,y)-G.ord(st,x));
-  let best=-Infinity;
-  for(const m of ms){const v=-search(G,G.apply(st,m),d-1,-b,-a);if(v>best)best=v;if(best>a)a=best;if(a>=b)break}
-  return best}
-function pick(G,st,lv){
-  const ms=G.moves(st);
-  if(lv==1){const c=ms.filter(m=>G.ord(st,m)>0),pool=(c.length&&Math.random()<.5)?c:ms;return pool[Math.floor(Math.random()*pool.length)]}
-  const d=G.d[lv],noise=lv==2?25:3;let bm=ms[0],bv=-Infinity;
-  for(const m of ms){const v=-search(G,G.apply(st,m),d-1,-Infinity,Infinity)+Math.random()*noise;if(v>bv){bv=v;bm=m}}
-  return bm}
+  const PROJECTS_DATA = [
+    {
+      type: "web",
+      typeLabel: { uz: "Web sayt", ru: "Веб-сайт", en: "Website" },
+      title: { uz: "SmartCampus Portal", ru: "SmartCampus Portal", en: "SmartCampus Portal" },
+      img: makeSvgDataUrl("WEB PORTAL", "#0284c7", "#3b82f6", "🌐"),
+      desc: {
+        uz: "O‘quvchilar uchun dars jadvali, vazifalar va portfolio boshqaruv web platformasi.",
+        ru: "Веб-платформа расписания, заданий и управления портфолио студентов.",
+        en: "Web platform for schedules, assignments, and student project portfolios."
+      }
+    },
+    {
+      type: "mobile",
+      typeLabel: { uz: "Mobil ilova", ru: "Мобильное приложение", en: "Mobile App" },
+      title: { uz: "CityPulse Navigator", ru: "CityPulse Navigator", en: "CityPulse Navigator" },
+      img: makeSvgDataUrl("MOBILE APP", "#4f46e5", "#06b6d4", "📱"),
+      desc: {
+        uz: "Shahar marshrutlari va foydali nuqtalarni tez topishga mo‘ljallangan mobil ilova.",
+        ru: "Мобильное приложение для поиска городских маршрутов и полезных локаций.",
+        en: "Mobile application for discovering city routes and nearby points of interest."
+      }
+    },
+    {
+      type: "ai",
+      typeLabel: { uz: "AI loyiha", ru: "AI проект", en: "AI Project" },
+      title: { uz: "VisionGuard AI", ru: "VisionGuard AI", en: "VisionGuard AI" },
+      img: makeSvgDataUrl("VISION AI", "#7c3aed", "#8b5cf6", "🧠"),
+      desc: {
+        uz: "Kamera oqimida obyektlarni aniqlovchi va ogohlantiruvchi aqlli ko‘rish moduli.",
+        ru: "Модуль компьютерного зрения для распознавания объектов в видеопотоке.",
+        en: "Computer vision module for real-time object detection and scene analysis."
+      }
+    },
+    {
+      type: "robots",
+      typeLabel: { uz: "Robot", ru: "Робот", en: "Robot" },
+      title: { uz: "AgroBot Rover", ru: "AgroBot Rover", en: "AgroBot Rover" },
+      img: makeSvgDataUrl("AGROBOT ROVER", "#ea580c", "#f59e0b", "🤖"),
+      desc: {
+        uz: "Tuproq namligi va haroratini o‘lchovchi avtonom g‘ildirakli robot prototipi.",
+        ru: "Автономный колесный робот для измерения влажности и температуры почвы.",
+        en: "Autonomous rover prototype measuring soil moisture and environmental sensors."
+      }
+    },
+    {
+      type: "games",
+      typeLabel: { uz: "O‘yin", ru: "Игра", en: "Game" },
+      title: { uz: "Neon Drift 3D", ru: "Neon Drift 3D", en: "Neon Drift 3D" },
+      img: makeSvgDataUrl("NEON DRIFT", "#9333ea", "#06b6d4", "🎮"),
+      desc: {
+        uz: "Futuristik trassa, fizika va bosqichma-bosqich murakkablashuvchi interaktiv o‘yin.",
+        ru: "Интерактивная игра с физикой, неоновой трассой и уровнями сложности.",
+        en: "Interactive arcade game featuring physics, neon tracks, and progressive levels."
+      }
+    }
+  ];
 
-/* ---------- game controller ---------- */
-let G=CH,gname='chess',st,hist=[],notes=[],legal=[],sel=null,last=null,over=false,busy=false,gid=0,clocks={w:600,b:600},cur='home';
+  // ==========================================================================
+  // 5. APPLICATION STATE & HELPERS
+  // ==========================================================================
+  const state = {
+    lang: localStorage.getItem("meta_it_lang") || "uz",
+    theme: localStorage.getItem("meta_it_theme") || "dark",
+    trackFilter: "all",
+    projFilter: "all"
+  };
 
-function show(v){cur=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==v));
-  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));window.scrollTo(0,0)}
-function openGame(g){gname=g;G=g=='chess'?CH:CK;show('game');$('#gt').textContent=T(g);newGame()}
-function newGame(){
-  gid++;st=G.init();hist=[];notes=[];sel=null;last=null;over=false;busy=false;
-  clocks={w:S.time*60,b:S.time*60};legal=G.moves(st);closeModal();
-  $('#variant').textContent=gname=='checkers'?T('variant'):'';
-  $('#mode').value=S.mode;$('#lvl').value=S.level;$('#tm').value=S.time;
-  $('#lvlrow').style.display=S.mode=='pvc'?'':'none';
-  render(false);panel()}
+  function getLocalized(objOrStr) {
+    if (typeof objOrStr === "string") return objOrStr;
+    return objOrStr[state.lang] || objOrStr.uz;
+  }
 
-function render(anim){
-  const B=$('#board');B.className='board '+gname;
-  const inChk=G.chk(st);let h='';
-  for(let i=0;i<64;i++){const r=i>>3,c=i&7,p=st.b[i];let cl='sq '+((r+c)%2?'d':'l');
-    if(last&&(i==last.f||i==last.t))cl+=' last';
-    if(i==sel)cl+=' sel';
-    const mv=sel!=null&&legal.find(x=>x.f==sel&&x.t==i);
-    if(mv)cl+=(p||mv.x!=null||(mv.caps&&mv.caps.length))?' cap':' hint';
-    if(inChk&&p&&p[1]=='K'&&p[0]==st.t)cl+=' chk';
-    h+=`<div class="${cl}" data-i="${i}">${c==0?`<i class="rk">${8-r}</i>`:''}${r==7?`<i class="fl">${'abcdefgh'[c]}</i>`:''}${p?G.glyph(p):''}</div>`}
-  B.innerHTML=h;
-  if(anim&&last){const el=B.children[last.t].querySelector('.pc,.ck'),fr=B.children[last.f];
-    if(el){const a=fr.getBoundingClientRect(),b=B.children[last.t].getBoundingClientRect();
-      el.style.transition='none';el.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`;el.getBoundingClientRect();
-      el.style.transition='transform .28s ease-out';el.style.transform='none'}}
-  panel()}
+  // ==========================================================================
+  // 6. THEME & LANGUAGE MANAGEMENT
+  // ==========================================================================
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("meta_it_theme", theme);
+    const iconEl = document.getElementById("theme-icon");
+    if (iconEl) {
+      iconEl.textContent = theme === "dark" ? "☀️" : "🌙";
+    }
+  }
 
-function fmt(s){s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function panel(){
-  if(!st)return;
-  const cw=st.b.filter(p=>p&&G.col(p)=='w').length,cb=st.b.filter(p=>p&&G.col(p)=='b').length;
-  $('#score').textContent=`${G.n0-cb} : ${G.n0-cw}`;$('#cnt').textContent=notes.length;
-  $('#cw').textContent=fmt(clocks.w);$('#cb').textContent=fmt(clocks.b);
-  $('#ck-w').classList.toggle('act',!over&&st.t=='w');$('#ck-b').classList.toggle('act',!over&&st.t=='b');
-  let s=`${T('turn')}: ${T(st.t=='w'?'white':'black')}`;
-  if(!over){if(G.chk(st))s+=' — '+T('check');if(legal.length&&legal[0].caps&&legal[0].caps.length)s+=' — '+T('mustcap');
-    if(busy)s+=' …'}
-  $('#status').textContent=over?$('#status').textContent:s;
-  const h=$('#hist');h.innerHTML=notes.map((n,i)=>`<span>${i%2?'':(i/2+1)+'.'} ${n}</span>`).join('');h.scrollTop=h.scrollHeight}
+  function applyLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem("meta_it_lang", lang);
+    document.documentElement.lang = lang;
 
-$('#board').addEventListener('click',e=>{const q=e.target.closest('.sq');if(q)tap(+q.dataset.i)});
-function tap(i){
-  if(over||busy||!st||(S.mode=='pvc'&&st.t!='w'))return;
-  if(sel!=null){const ms=legal.filter(m=>m.f==sel&&m.t==i);
-    if(ms.length){if(ms.length>1&&ms[0].pr)return askPromo(ms);return play(ms[0])}}
-  sel=(i!=sel&&st.b[i]&&legal.some(m=>m.f==i))?i:null;render(false)}
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.lang === lang);
+    });
 
-function askPromo(ms){
-  const c=st.t;modal(`<h2>${T('promo')}</h2><div class="pr">${['Q','R','B','N'].map(q=>`<button data-q="${q}"><span class="pc ${c}" style="font-size:2.4rem">${GL[q]}\uFE0E</span></button>`).join('')}</div>`);
-  $$('#mb [data-q]').forEach(b=>b.onclick=()=>{closeModal();play(ms.find(m=>m.pr==b.dataset.q))})}
+    const dict = UI_TEXT[lang] || UI_TEXT.uz;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (dict[key]) {
+        el.textContent = dict[key];
+      }
+    });
 
-function play(m){
-  const my=gid;
-  let note=G.note(st,m);const was=!!st.b[m.t]||m.x!=null||(m.caps&&m.caps.length);
-  hist.push({st,n:notes.length,last,cl:{...clocks}});
-  st=G.apply(st,m);last={f:m.f,t:m.t};sel=null;
-  legal=G.moves(st);const o=G.over(st,legal);
-  if(o&&o.why=='checkmate')note+='#';else if(G.chk(st))note+='+';
-  notes.push(note);snd(was?220:420,was?.14:.08);
-  render(true);
-  if(o)return finish(o.w,o.why);
-  if(S.mode=='pvc'&&st.t=='b'){busy=true;panel();
-    setTimeout(()=>{if(my!=gid||over)return;const mm=pick(G,st,S.level);busy=false;play(mm)},380)}}
+    renderTracks();
+    renderCourses();
+    renderMentors();
+    renderProjects();
+    observeScrollReveal();
+  }
 
-function undo(){
-  if(!hist.length||busy)return;
-  do{const e=hist.pop();st=e.st;notes.length=e.n;last=e.last;clocks=e.cl}while(S.mode=='pvc'&&st.t!='w'&&hist.length);
-  over=false;sel=null;legal=G.moves(st);closeModal();render(false)}
+  // ==========================================================================
+  // 7. RENDERING SECTIONS (DIRECTIONS, COURSES, MENTORS, PROJECTS)
+  // ==========================================================================
+  function renderTracks() {
+    const container = document.getElementById("tracks-container");
+    if (!container) return;
+    container.innerHTML = "";
 
-function finish(w,why){
-  over=true;busy=false;
-  const key=w==null?'draw':S.mode=='pvc'?(w=='w'?'win':'lose'):(w=='w'?'whiteWin':'blackWin');
-  const R=getR();R.push({g:gname,m:S.mode,l:S.level,r:key,n:notes.length,d:Date.now()});
-  try{localStorage.setItem('cc_r',JSON.stringify(R.slice(-200)))}catch(e){}
-  const em={win:'🏆',whiteWin:'🏆',blackWin:'🏆',lose:'💔',draw:'🤝'}[key];
-  $('#status').textContent=T(key)+' — '+T(why);panel();
-  if(key=='win'||key=='whiteWin'||key=='blackWin'){snd(523,.15);setTimeout(()=>snd(659,.15),150);setTimeout(()=>snd(784,.3),300)}else snd(180,.5,'sawtooth');
-  setTimeout(()=>{if(over)modal(`<span class="em">${em}</span><h2>${T(key)}</h2><p class="mut">${T(why)}</p><div class="btns"><button class="pri" id="pa">${T('again')}</button><button id="cl">${T('close')}</button></div>`,
-    ()=>{$('#pa').onclick=newGame;$('#cl').onclick=closeModal})},450)}
+    const dict = UI_TEXT[state.lang] || UI_TEXT.uz;
+    const filteredCategories = state.trackFilter === "all"
+      ? TRACK_CATEGORIES
+      : TRACK_CATEGORIES.filter((cat) => cat.id === state.trackFilter);
 
-function modal(h,cb){$('#mb').innerHTML=h;$('#modal').classList.add('on');if(cb)cb()}
-function closeModal(){$('#modal').classList.remove('on')}
-$('#modal').addEventListener('click',e=>{if(e.target.id=='modal'&&over)closeModal()});
+    filteredCategories.forEach((cat) => {
+      const groupEl = document.createElement("div");
+      groupEl.className = "track-group reveal";
 
-setInterval(()=>{
-  if(cur!='game'||over||!st||$('#modal').classList.contains('on'))return;
-  clocks[st.t]--;
-  if(clocks[st.t]<=0){clocks[st.t]=0;finish(st.t=='w'?'b':'w','timeout')}
-  $('#cw').textContent=fmt(clocks.w);$('#cb').textContent=fmt(clocks.b)},1000);
+      const headerEl = document.createElement("div");
+      headerEl.className = "track-group-header";
+      headerEl.innerHTML = `
+        <h3 class="track-group-title">${cat.symbol} <span>${getLocalized(cat.title)}</span></h3>
+        <span class="track-group-subtitle">${getLocalized(cat.subtitle)}</span>
+      `;
+      groupEl.appendChild(headerEl);
 
-/* ---------- pages ---------- */
-function renderRes(){
-  const R=getR();let h=`<h2>${T('results')}</h2>`;
-  if(!R.length)h+=`<p class="mut">${T('none')}</p>`;
-  else{
-    const pv=R.filter(r=>r.m=='pvc'),w=pv.filter(r=>r.r=='win').length,l=pv.filter(r=>r.r=='lose').length,d=R.filter(r=>r.r=='draw').length;
-    h+=`<div class="sum"><div><b>${w}</b>${T('wins')}</div><div><b>${l}</b>${T('losses')}</div><div><b>${d}</b>${T('draws')}</div></div>
-    <table><tr><th>${T('game')}</th><th>${T('mode')}</th><th>${T('res')}</th><th>${T('count')}</th></tr>${R.slice(-15).reverse().map(r=>`<tr><td>${T(r.g)}</td><td>${T(r.m)}${r.m=='pvc'?' · '+T(['','easy','medium','hard'][r.l]):''}</td><td>${T(r.r)}</td><td>${r.n}</td></tr>`).join('')}</table>
-    <p><button id="clr">${T('clear')}</button></p>`}
-  $('#rs-list').innerHTML=h;const c=$('#clr');if(c)c.onclick=()=>{try{localStorage.removeItem('cc_r')}catch(e){}renderRes()}}
-function renderSet(){
-  const sg=(a,f)=>`<div class="seg">${a.map(f).join('')}</div>`;
-  $('#set').innerHTML=`<div class="row"><label>${T('lang')}</label>${sg(['O‘zbekcha','Русский','English'],(n,i)=>`<button data-lang="${i}" class="${S.lang==i?'on':''}">${n}</button>`)}</div>
-  <div class="row"><label>${T('theme')}</label>${sg(['light','dark'],t=>`<button data-th="${t}" class="${S.theme==t?'on':''}">${t=='light'?'☀':'☾'} ${T(t)}</button>`)}</div>
-  <div class="row"><label>${T('sound')}</label>${sg([1,0],v=>`<button data-snd="${v}" class="${S.sound==v?'on':''}">${v?'🔊':'🔇'}</button>`)}</div>
-  <div class="row"><label>${T('time')}</label>${sg([3,5,10,15,30],v=>`<button data-tm="${v}" class="${S.time==v?'on':''}">${v} ${T('min')}</button>`)}</div>`}
-$('#set').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.lang!=null)S.lang=+d.lang;if(d.th)S.theme=d.th;if(d.snd!=null)S.sound=+d.snd;if(d.tm)S.time=+d.tm;save();applyAll();if(d.tm&&st)newGame()});
+      const gridEl = document.createElement("div");
+      gridEl.className = "cards-grid";
 
-function applyAll(){
-  document.body.dataset.theme=S.theme;document.documentElement.lang=['uz','ru','en'][S.lang];
-  $$('[data-t]').forEach(e=>{e.textContent=T(e.dataset.t)});
-  $$('#tm option').forEach(o=>{o.textContent=o.value+' '+T('min')});
-  $('#lg').value=S.lang;$('#bt').textContent=S.theme=='dark'?'☾':'☀';$('#bs').textContent=S.sound?'🔊':'🔇';
-  $('#rl').innerHTML=`<h2>${T('chess')}</h2><p>${T('rc')}</p><h2>${T('checkers')}</h2><p>${T('rk')}</p>`;
-  $('#gt').textContent=T(gname);$('#variant').textContent=gname=='checkers'?T('variant'):'';
-  $('#mode').value=S.mode;$('#lvl').value=S.level;$('#tm').value=S.time;$('#lvlrow').style.display=S.mode=='pvc'?'':'none';
-  renderSet();renderRes();if(st){panel();if(over)$('#status').textContent=$('#status').textContent}}
+      cat.items.forEach((item, idx) => {
+        const imgSrc = makeSvgDataUrl(item.name, cat.accent[0], cat.accent[1], cat.symbol);
+        const card = document.createElement("article");
+        card.className = "tech-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `${item.name} - ${dict.detailBtn}`);
 
-/* ---------- wiring ---------- */
-$$('#nav button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v=='chess'||v=='checkers')openGame(v);else{show(v);if(v=='results')renderRes()}});
-$$('.card').forEach(c=>c.onclick=()=>openGame(c.dataset.g));
-$('.logo').onclick=()=>show('home');$('.logo').style.cursor='pointer';
-$('#lg').onchange=e=>{S.lang=+e.target.value;save();applyAll()};
-$('#bt').onclick=()=>{S.theme=S.theme=='dark'?'light':'dark';save();applyAll()};
-$('#bs').onclick=()=>{S.sound=S.sound?0:1;save();applyAll();snd(500)};
-$('#mode').onchange=e=>{S.mode=e.target.value;save();newGame()};
-$('#lvl').onchange=e=>{S.level=+e.target.value;save();newGame()};
-$('#tm').onchange=e=>{S.time=+e.target.value;save();renderSet();newGame()};
-$('#rs').onclick=newGame;$('#un').onclick=undo;
-applyAll();show('home');
+        card.innerHTML = `
+          <div class="tech-card-media">
+            <img src="${imgSrc}" alt="${item.name}" loading="lazy" />
+            <span class="tech-icon-badge">${cat.symbol} #${idx + 1}</span>
+          </div>
+          <div class="tech-card-body">
+            <h4 class="tech-card-title">${item.name}</h4>
+            <p class="tech-card-summary">${item.short}</p>
+            <button type="button" class="detail-link-btn">${dict.detailBtn}</button>
+          </div>
+        `;
+
+        const openHandler = () => openDetailModal(item, cat, imgSrc);
+        card.addEventListener("click", openHandler);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openHandler();
+          }
+        });
+
+        gridEl.appendChild(card);
+      });
+
+      groupEl.appendChild(gridEl);
+      container.appendChild(groupEl);
+    });
+  }
+
+  function renderCourses() {
+    const grid = document.getElementById("courses-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    const dict = UI_TEXT[state.lang] || UI_TEXT.uz;
+
+    COURSES_DATA.forEach((course) => {
+      const card = document.createElement("article");
+      card.className = "glass-card course-card reveal";
+      card.innerHTML = `
+        <div>
+          <div class="course-meta">
+            <span class="badge-level">${getLocalized(course.level)}</span>
+            <span class="badge-duration">${getLocalized(course.duration)}</span>
+          </div>
+          <h3>${getLocalized(course.title)}</h3>
+          <p>${getLocalized(course.desc)}</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm course-enroll-trigger">${dict.courseEnrollBtn}</button>
+      `;
+
+      card.querySelector(".course-enroll-trigger").addEventListener("click", () => {
+        const select = document.getElementById("interest-select");
+        if (select) {
+          const matchedOption = Array.from(select.options).find((opt) => opt.value === course.trackValue);
+          if (matchedOption) select.value = course.trackValue;
+        }
+        document.getElementById("enroll").scrollIntoView({ behavior: "smooth" });
+        document.getElementById("full-name").focus();
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  function renderMentors() {
+    const grid = document.getElementById("mentors-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    MENTORS_DATA.forEach((mentor) => {
+      const card = document.createElement("article");
+      card.className = "glass-card mentor-card reveal";
+      card.innerHTML = `
+        <img src="${mentor.avatar}" alt="${mentor.name}" class="mentor-avatar" loading="lazy" />
+        <h3>${mentor.name}</h3>
+        <span class="mentor-role">${getLocalized(mentor.role)}</span>
+        <div class="mentor-exp">${getLocalized(mentor.exp)}</div>
+        <p class="mentor-bio">${getLocalized(mentor.bio)}</p>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function renderProjects() {
+    const grid = document.getElementById("projects-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    const filtered = state.projFilter === "all"
+      ? PROJECTS_DATA
+      : PROJECTS_DATA.filter((p) => p.type === state.projFilter);
+
+    filtered.forEach((proj) => {
+      const card = document.createElement("article");
+      card.className = "glass-card project-card reveal";
+      card.innerHTML = `
+        <img src="${proj.img}" alt="${getLocalized(proj.title)}" class="project-thumb" loading="lazy" />
+        <div class="project-body">
+          <span class="project-type-tag">${getLocalized(proj.typeLabel)}</span>
+          <h3>${getLocalized(proj.title)}</h3>
+          <p>${getLocalized(proj.desc)}</p>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // ==========================================================================
+  // 8. MODAL DETAIL WINDOW (OPEN / CLOSE / ESC)
+  // ==========================================================================
+  function openDetailModal(item, category, imgSrc) {
+    const modal = document.getElementById("detail-modal");
+    if (!modal) return;
+
+    document.getElementById("modal-image").src = imgSrc;
+    document.getElementById("modal-image").alt = item.name;
+    document.getElementById("modal-category-badge").textContent = getLocalized(category.title);
+    document.getElementById("modal-title").textContent = item.name;
+    document.getElementById("modal-desc").textContent = item.short;
+    document.getElementById("modal-usage").textContent = item.usage;
+
+    const featuresList = document.getElementById("modal-features");
+    featuresList.innerHTML = "";
+    item.features.forEach((f) => {
+      const li = document.createElement("li");
+      li.textContent = f;
+      featuresList.appendChild(li);
+    });
+
+    const stackWrap = document.getElementById("modal-stack");
+    stackWrap.innerHTML = "";
+    item.stack.forEach((tech) => {
+      const tag = document.createElement("span");
+      tag.className = "modal-tag";
+      tag.textContent = tech;
+      stackWrap.appendChild(tag);
+    });
+
+    const enrollBtn = document.getElementById("modal-enroll-btn");
+    enrollBtn.onclick = () => {
+      closeDetailModal();
+      const select = document.getElementById("interest-select");
+      if (select) {
+        const catMap = {
+          frontend: "Frontend Development",
+          backend: "Backend Development",
+          ai: "Sun'iy Intellekt (AI)",
+          robotics: "Robototexnika",
+          programming: "Dasturlash Olami"
+        };
+        if (catMap[category.id]) select.value = catMap[category.id];
+      }
+      document.getElementById("enroll").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("full-name").focus();
+    };
+
+    modal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeDetailModal() {
+    const modal = document.getElementById("detail-modal");
+    if (!modal) return;
+    modal.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  // ==========================================================================
+  // 9. HERO 3D / GEOMETRIC CANVAS ANIMATION
+  // ==========================================================================
+  function initHeroCanvas() {
+    const canvas = document.getElementById("hero-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const shapes = Array.from({ length: 24 }, (_, idx) => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: 14 + Math.random() * 28,
+      vx: (Math.random() - 0.5) * 0.55,
+      vy: (Math.random() - 0.5) * 0.55,
+      angle: Math.random() * Math.PI * 2,
+      vAngle: (Math.random() - 0.5) * 0.015,
+      sides: idx % 2 === 0 ? 6 : 4,
+      hue: idx % 3 === 0 ? "6, 182, 212" : idx % 3 === 1 ? "139, 92, 246" : "59, 130, 246"
+    }));
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    function drawPolygon(cx, cy, r, sides, rot) {
+      ctx.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const theta = rot + (i * Math.PI * 2) / sides;
+        const px = cx + Math.cos(theta) * r;
+        const py = cy + Math.sin(theta) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < shapes.length; i++) {
+        const s = shapes[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.angle += s.vAngle;
+
+        if (s.x < -60) s.x = width + 60;
+        if (s.x > width + 60) s.x = -60;
+        if (s.y < -60) s.y = height + 60;
+        if (s.y > height + 60) s.y = -60;
+
+        ctx.save();
+        drawPolygon(s.x, s.y, s.size, s.sides, s.angle);
+        ctx.strokeStyle = `rgba(${s.hue}, 0.34)`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  // ==========================================================================
+  // 10. SCROLL REVEAL & ACTIVE NAVBAR TRACKING
+  // ==========================================================================
+  let revealObserver = null;
+
+  function observeScrollReveal() {
+    if (revealObserver) revealObserver.disconnect();
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+  }
+
+  function initNavigation() {
+    const navLinks = document.getElementById("nav-links");
+    const hamburger = document.getElementById("hamburger-btn");
+
+    if (hamburger && navLinks) {
+      hamburger.addEventListener("click", () => {
+        const isOpen = navLinks.classList.toggle("open");
+        hamburger.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      navLinks.querySelectorAll(".nav-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          navLinks.classList.remove("open");
+          hamburger.setAttribute("aria-expanded", "false");
+        });
+      });
+    }
+
+    const sections = document.querySelectorAll("main section[id], footer[id]");
+    const linkItems = document.querySelectorAll(".nav-link");
+
+    window.addEventListener("scroll", () => {
+      const scrollPos = window.scrollY + 140;
+      sections.forEach((sec) => {
+        const top = sec.offsetTop;
+        const height = sec.offsetHeight;
+        const id = sec.getAttribute("id");
+        if (scrollPos >= top && scrollPos < top + height) {
+          linkItems.forEach((lnk) => {
+            lnk.classList.toggle("active", lnk.getAttribute("href") === `#${id}`);
+          });
+        }
+      });
+    });
+  }
+
+  // ==========================================================================
+  // 11. FORM VALIDATION & SUBMISSION
+  // ==========================================================================
+  function initForm() {
+    const form = document.getElementById("enroll-form");
+    if (!form) return;
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dict = UI_TEXT[state.lang] || UI_TEXT.uz;
+
+      const nameInput = document.getElementById("full-name");
+      const phoneInput = document.getElementById("phone-input");
+      const emailInput = document.getElementById("email-input");
+      const interestSelect = document.getElementById("interest-select");
+      const successBox = document.getElementById("form-success");
+
+      const errName = document.getElementById("err-name");
+      const errPhone = document.getElementById("err-phone");
+      const errEmail = document.getElementById("err-email");
+      const errInterest = document.getElementById("err-interest");
+
+      [errName, errPhone, errEmail, errInterest].forEach((el) => { el.textContent = ""; });
+      successBox.classList.add("hidden");
+
+      let valid = true;
+
+      if (!nameInput.value.trim() || nameInput.value.trim().length < 2) {
+        errName.textContent = dict.errRequired;
+        valid = false;
+      }
+
+      const cleanPhone = phoneInput.value.replace(/[^\d+]/g, "");
+      if (cleanPhone.length < 7) {
+        errPhone.textContent = dict.errPhone;
+        valid = false;
+      }
+
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(emailInput.value.trim())) {
+        errEmail.textContent = dict.errEmail;
+        valid = false;
+      }
+
+      if (!interestSelect.value) {
+        errInterest.textContent = dict.errRequired;
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      successBox.textContent = dict.formSuccessMsg;
+      successBox.classList.remove("hidden");
+      form.reset();
+    });
+  }
+
+  // ==========================================================================
+  // 12. INITIALIZATION
+  // ==========================================================================
+  document.addEventListener("DOMContentLoaded", () => {
+    applyTheme(state.theme);
+    initHeroCanvas();
+    initNavigation();
+    initForm();
+
+    // Theme Button
+    const themeBtn = document.getElementById("theme-toggle");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+    }
+
+    // Language Buttons
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyLanguage(btn.dataset.lang);
+      });
+    });
+
+    // Track Filter Tabs
+    document.querySelectorAll(".filter-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".filter-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        state.trackFilter = tab.dataset.filter;
+        renderTracks();
+        observeScrollReveal();
+      });
+    });
+
+    // Project Filter Buttons
+    document.querySelectorAll(".proj-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".proj-filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.projFilter = btn.dataset.proj;
+        renderProjects();
+        observeScrollReveal();
+      });
+    });
+
+    // Modal Close Events
+    const closeBtn = document.getElementById("modal-close-btn");
+    const modalBackdrop = document.getElementById("detail-modal");
+    if (closeBtn) closeBtn.addEventListener("click", closeDetailModal);
+    if (modalBackdrop) {
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeDetailModal();
+      });
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDetailModal();
+    });
+
+    // Mouse Follow Glow
+    const glow = document.getElementById("mouse-glow");
+    if (glow) {
+      window.addEventListener("pointermove", (e) => {
+        glow.style.left = `${e.clientX}px`;
+        glow.style.top = `${e.clientY}px`;
+      });
+    }
+
+    // Initial Render & Preloader Dismissal
+    applyLanguage(state.lang);
+    const preloader = document.getElementById("preloader");
+    if (preloader) {
+      setTimeout(() => preloader.classList.add("fade-out"), 250);
+    }
+  });
+})();
